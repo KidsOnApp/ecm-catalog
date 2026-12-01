@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-01 -->
+<!-- build 2026-12-01b -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -11,8 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Nordicgrund">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Nordicgrund · catalogo discografico</title>
 <style>
 :root {
@@ -377,7 +377,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 
 <!-- LOADING SCREEN -->
 <div id="loading-screen">
-  <img id="splash-icon" src="icon-192.png" alt="" width="96" height="96">
+  <img id="splash-icon" src="/icon-192.png" alt="" width="96" height="96">
   <div id="splash-name">Nordicgrund</div>
   <div class="spinner"></div>
   <div id="loading-msg" data-i18n="loading">Caricamento catalogo…</div>
@@ -523,7 +523,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
   <div id="scan-result"></div>
 </div>
 <div id="lightbox" onclick="closeLightbox()"><span class="lb-x">×</span><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
-<script src="concerts_match.js"></script>
+<script src="/concerts_match.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 //  CONFIG
@@ -2130,7 +2130,7 @@ takeSessionFromUrl();
 applyStaticI18n();
 renderAccount();
 init();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>
 </html>
