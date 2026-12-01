@@ -3,7 +3,7 @@
 //    (una nuova versione del sito compare alla apertura successiva)
 //  - copertine (Supabase Storage): copia locale, ricontrollata dopo 30 giorni
 //  - tutto il resto (dati Supabase, MusicBrainz, ...) passa direttamente dalla rete
-const SHELL = 'ng-shell-v1';
+const SHELL = 'ng-shell-v2';
 const COVERS = 'ng-covers-v1';
 const STATIC = ['concerts_match.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const COVER_PATH = '/storage/v1/object/public/covers/';
@@ -59,7 +59,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
+  // solo la pagina principale e' servita dalla copia locale; /d/..., /sitemap.xml ecc. vanno sempre in rete
+  if (req.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) {
     // i parametri (?v=..., ritorno dal login) non cambiano la pagina servita
     e.respondWith(staleWhileRevalidate(SHELL, '/', new Request('/')).catch(() => fetch(req)));
     return;

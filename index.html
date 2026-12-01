@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-11-24b -->
+<!-- build 2026-12-01 -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -18,7 +18,7 @@
 :root {
   --bg:#0a0a0a; --bg2:#111; --bg3:#181818; --bg4:#1e1e1e;
   --border:#2a2a2a; --border2:#333;
-  --text:#e8e8e8; --text2:#aaa; --text3:#666;
+  --text:#e8e8e8; --text2:#b4b4b4; --text3:#929292;
   --accent:#4a9eff; --accent2:#2d7adb;
   --gold:#c9a84c; --gold2:#a8893e;
   --red:#c0392b;
@@ -27,6 +27,9 @@
   --sidebar:260px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
      font-size:13px;display:flex;height:100vh;overflow:hidden}
 
@@ -77,7 +80,12 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 #album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .album-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;
   cursor:pointer;transition:all .2s;overflow:hidden;position:relative}
-.card-actions{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;
+.card-link{color:inherit;text-decoration:none}
+.card-link::after{content:'';position:absolute;inset:0;z-index:1}
+.card-link:focus-visible{outline:none}
+.album-card:focus-within{border-color:var(--accent)}
+.album-card:has(.card-link:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.card-actions{z-index:3;position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;
   padding:18px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:0;
   transition:opacity .15s;pointer-events:none}
 .album-card:hover .card-actions,.album-card:focus-within .card-actions{opacity:1;pointer-events:auto}
@@ -210,7 +218,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 #new-strip{margin-bottom:18px}
 #new-strip .section-title{margin:0 0 8px}
 .new-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
-.new-item{flex:0 0 132px;cursor:pointer;scroll-snap-align:start}
+.new-item{flex:0 0 132px;cursor:pointer;scroll-snap-align:start;color:inherit;text-decoration:none;display:block}
 .new-cover{width:132px;height:132px;border-radius:4px;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;
   color:var(--text3);font-size:11px}
 .new-cover img{width:100%;height:100%;object-fit:cover}
@@ -219,7 +227,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 .new-item.owned .new-cover{outline:2px solid var(--accent);outline-offset:-2px}
 @media (max-width:720px){.new-item{flex-basis:108px}.new-cover{width:108px;height:108px}}
 .related-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.related-card{background:var(--bg3);border:1px solid var(--border);border-radius:4px;
+.related-card{display:block;color:inherit;text-decoration:none;background:var(--bg3);border:1px solid var(--border);border-radius:4px;
   padding:8px;cursor:pointer;transition:all .15s}
 .related-card:hover{border-color:var(--border2);background:var(--bg4)}
 .related-cover{width:100%;aspect-ratio:1;border-radius:2px;overflow:hidden;
@@ -344,7 +352,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 /* ── LINGUE ── */
 #lang-switch{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
 .lang-btn{display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid var(--border2);
-  color:var(--text3);border-radius:4px;padding:2px 5px;font-size:10px;cursor:pointer}
+  color:var(--text3);border-radius:4px;padding:5px 7px;font-size:10px;cursor:pointer;min-height:24px}
 .lang-btn .flag{display:inline-block;width:16px;height:11px;line-height:0;border-radius:1px;overflow:hidden}
 .lang-btn .flag svg{width:100%;height:100%;display:block}
 .lang-btn:hover{color:var(--text);border-color:var(--text3)}
@@ -422,14 +430,14 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 <div id="main">
   <div id="topbar">
     <button id="menu-btn" onclick="toggleMenu()" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <input id="search" type="search" placeholder="Search" data-i18n-ph="search" oninput="onSearch(this.value)">
+    <input id="search" type="search" placeholder="Search" data-i18n-ph="search" data-i18n-aria="search" aria-label="Search" oninput="onSearch(this.value)">
     <span id="results-info"></span>
     <button id="scan-btn" onclick="openScan()" aria-label="Scan" data-i18n-title="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button>
   </div>
   <div id="filter-bar">
     <button class="filter-btn" id="fb-decade" onclick="toggleDecade()">Decade ▾</button>
     <div id="decade-pills" style="display:none;gap:5px;flex-wrap:wrap;display:none"></div>
-    <select id="sort-select" onchange="onSort(this.value)">
+    <select id="sort-select" data-i18n-aria="sortBy" aria-label="Sort" onchange="onSort(this.value)">
       <option value="cat" data-i18n="sortCat">Catalogo</option>
       <option value="year" data-i18n="sortYear">Anno</option>
       <option value="artist" data-i18n="sortArtist">Artista</option>
@@ -453,7 +461,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 
 <!-- DETAIL OVERLAY -->
 <div id="detail-overlay" onclick="closeDetail(event)">
-  <div id="detail-panel">
+  <div id="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1">
     <div id="detail-top">
       <div id="detail-cover">
         <div id="detail-cover-bg"><span id="detail-cover-num"></span></div>
@@ -469,7 +477,8 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
         <div class="detail-actions">
           <button class="btn" id="btn-owned" onclick="toggleOwned()"></button>
           <button class="btn btn-wish" id="btn-wish" onclick="toggleWish()">♡ Wishlist</button>
-          <button class="btn btn-close" onclick="closeDetailDirect()">✕</button>
+          <button class="btn" id="btn-share" onclick="shareAlbum()" data-i18n="share">Share</button>
+          <button class="btn btn-close" onclick="closeDetailDirect()" data-i18n-aria="close" aria-label="Close">✕</button>
         </div>
         <div id="detail-purchase">
           <label data-i18n="purchaseDate">Data di acquisto</label>
@@ -510,7 +519,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
   </div>
   <div id="scan-reader"></div>
   <div id="scan-hint" data-i18n="scanHint"></div>
-  <form id="scan-manual" onsubmit="scanManual(event)"><input id="scan-code" inputmode="numeric" pattern="[0-9 ]*" data-i18n-ph="scanPh"><button type="submit" data-i18n="scanGo">Search</button></form>
+  <form id="scan-manual" onsubmit="scanManual(event)"><input id="scan-code" inputmode="numeric" pattern="[0-9 ]*" data-i18n-ph="scanPh" data-i18n-aria="scanPh"><button type="submit" data-i18n="scanGo">Search</button></form>
   <div id="scan-result"></div>
 </div>
 <div id="lightbox" onclick="closeLightbox()"><span class="lb-x">×</span><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
@@ -527,7 +536,7 @@ const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsIn
 // ═══════════════════════════════════════════════════════════
 const I18N = {
   en: {
-    titleTag:'Nordicgrund · discography catalog', loading:'Loading catalog…', loadingN:'Loading… {n} albums', loadError:'Loading error: ',
+    titleTag:'Nordicgrund · discography catalog', sortBy:'Sort by', share:'Share', linkCopied:'Link copied', close:'Close', loading:'Loading catalog…', loadingN:'Loading… {n} albums', loadError:'Loading error: ',
     personal:'Personal catalog', secCatalog:'Catalog', all:'All', owned:'My records', wishlist:'Wishlist',
     secSeries:'Series', secConcerts:'Concerts', artistsLive:'Artists on tour',
     search:'Search artist, title, catalog…', decade:'Decade', sortCat:'Catalog', sortYear:'Year', sortArtist:'Artist', sortTitle:'Title', sortNext:'Next concert',
@@ -546,7 +555,7 @@ const I18N = {
     bioFrom:'Biography from {link}, licensed CC BY-SA.', photoCredit:'Photo: {credit}, {license}, via {link}.', bioToggle:'Click the text to expand or collapse'
   },
   it: {
-    titleTag:'Nordicgrund · catalogo discografico', loading:'Caricamento catalogo…', loadingN:'Caricamento… {n} album', loadError:'Errore caricamento: ',
+    titleTag:'Nordicgrund · catalogo discografico', sortBy:'Ordina per', share:'Condividi', linkCopied:'Link copiato', close:'Chiudi', loading:'Caricamento catalogo…', loadingN:'Caricamento… {n} album', loadError:'Errore caricamento: ',
     personal:'Catalogo personale', secCatalog:'Catalogo', all:'Tutto', owned:'Miei dischi', wishlist:'Wishlist',
     secSeries:'Serie', secConcerts:'Concerti', artistsLive:'Artisti in concerto',
     search:'Cerca artista, titolo, catalogo…', decade:'Decade', sortCat:'Catalogo', sortYear:'Anno', sortArtist:'Artista', sortTitle:'Titolo', sortNext:'Prossimo concerto',
@@ -565,7 +574,7 @@ const I18N = {
     bioFrom:'Biografia da {link}, licenza CC BY-SA.', photoCredit:'Foto: {credit}, {license}, tramite {link}.', bioToggle:'Clic sul testo per espandere o ridurre'
   },
   fr: {
-    titleTag:'Nordicgrund · catalogue discographique', loading:'Chargement du catalogue…', loadingN:'Chargement… {n} albums', loadError:'Erreur de chargement : ',
+    titleTag:'Nordicgrund · catalogue discographique', sortBy:'Trier par', share:'Partager', linkCopied:'Lien copié', close:'Fermer', loading:'Chargement du catalogue…', loadingN:'Chargement… {n} albums', loadError:'Erreur de chargement : ',
     personal:'Catalogue personnel', secCatalog:'Catalogue', all:'Tout', owned:'Mes disques', wishlist:'Liste de souhaits',
     secSeries:'Séries', secConcerts:'Concerts', artistsLive:'Artistes en concert',
     search:'Rechercher artiste, titre, catalogue…', decade:'Décennie', sortCat:'Catalogue', sortYear:'Année', sortArtist:'Artiste', sortTitle:'Titre', sortNext:'Prochain concert',
@@ -584,7 +593,7 @@ const I18N = {
     bioFrom:'Biographie issue de {link}, licence CC BY-SA.', photoCredit:'Photo : {credit}, {license}, via {link}.', bioToggle:'Cliquez sur le texte pour développer ou réduire'
   },
   de: {
-    titleTag:'Nordicgrund · Diskografie-Katalog', loading:'Katalog wird geladen…', loadingN:'Lädt… {n} Alben', loadError:'Ladefehler: ',
+    titleTag:'Nordicgrund · Diskografie-Katalog', sortBy:'Sortieren nach', share:'Teilen', linkCopied:'Link kopiert', close:'Schließen', loading:'Katalog wird geladen…', loadingN:'Lädt… {n} Alben', loadError:'Ladefehler: ',
     personal:'Persönlicher Katalog', secCatalog:'Katalog', all:'Alle', owned:'Meine Platten', wishlist:'Wunschliste',
     secSeries:'Serien', secConcerts:'Konzerte', artistsLive:'Künstler live',
     search:'Künstler, Titel, Katalog suchen…', decade:'Jahrzehnt', sortCat:'Katalog', sortYear:'Jahr', sortArtist:'Künstler', sortTitle:'Titel', sortNext:'Nächstes Konzert',
@@ -603,7 +612,7 @@ const I18N = {
     bioFrom:'Biografie von {link}, Lizenz CC BY-SA.', photoCredit:'Foto: {credit}, {license}, über {link}.', bioToggle:'Text anklicken zum Ein- oder Ausklappen'
   },
   es: {
-    titleTag:'Nordicgrund · catálogo discográfico', loading:'Cargando catálogo…', loadingN:'Cargando… {n} álbumes', loadError:'Error de carga: ',
+    titleTag:'Nordicgrund · catálogo discográfico', sortBy:'Ordenar por', share:'Compartir', linkCopied:'Enlace copiado', close:'Cerrar', loading:'Cargando catálogo…', loadingN:'Cargando… {n} álbumes', loadError:'Error de carga: ',
     personal:'Catálogo personal', secCatalog:'Catálogo', all:'Todo', owned:'Mis discos', wishlist:'Lista de deseos',
     secSeries:'Series', secConcerts:'Conciertos', artistsLive:'Artistas en concierto',
     search:'Buscar artista, título, catálogo…', decade:'Década', sortCat:'Catálogo', sortYear:'Año', sortArtist:'Artista', sortTitle:'Título', sortNext:'Próximo concierto',
@@ -655,6 +664,7 @@ function applyStaticI18n() {
   document.title = t('titleTag');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', t(el.dataset.i18nTitle)); });
   const dec = document.getElementById('fb-decade'); if (dec) dec.textContent = t('decade') + ' ▾';
   const bw = document.getElementById('btn-wish'); if (bw) bw.textContent = '♡ ' + t('wishlist');
@@ -975,6 +985,7 @@ function showApp(first) {
   if (first) buildDecades();
   updateCounts();
   applyFilters();
+  openFromUrl();
 }
 async function init() {
   let shown = false;
@@ -1559,7 +1570,7 @@ function renderGrid() {
       : lv.all.length
         ? `<span class="live-dot" title="${esc(t('liveDot'))}"></span>`
         : '';
-    return `<div class="album-card${lv.lead.length ? ' live-lead' : ''}${isOwned ? ' owned' : ''}" onclick="openDetail('${esc(a.id)}')"${lv.lead.length ? ` title="${esc(liveTitle(lv.lead))}"` : ''}>
+    return `<div class="album-card${lv.lead.length ? ' live-lead' : ''}${isOwned ? ' owned' : ''}"${lv.lead.length ? ` title="${esc(liveTitle(lv.lead))}"` : ''}>
       <div class="album-cover">
         <div class="album-cover-bg"><span class="album-cover-num">${esc(a.catalog)}</span></div>
         ${cover}
@@ -1572,7 +1583,7 @@ function renderGrid() {
       </div>
       <div class="album-info">
         <div class="album-artist">${esc(a.artist)}</div>
-        <div class="album-title">${esc(a.title)}</div>
+        <div class="album-title"><a class="card-link" href="${albumPath(a)}" onclick="return cardOpen(event,'${esc(a.id)}')">${esc(a.title)}</a></div>
         <div class="album-meta">
           ${ind}
           <span class="album-year">${esc(a.year)}</span>
@@ -1823,18 +1834,52 @@ function renderNewStrip(show) {
   const yr = a => parseInt(a.year, 10) || 0;
   const list = ALBUMS.filter(a => catNum(a) && !compKind(a))
     .sort((x, y) => (yr(y) - yr(x)) || (catNum(y) - catNum(x))).slice(0, 14);
-  box.innerHTML = `<div class="section-title">${esc(t('newTitle'))}</div><div class="new-row">` + list.map(a =>
-    `<div class="new-item${owned[a.id] ? ' owned' : ''}" onclick="openDetail('${esc(a.id)}')" title="${esc(a.artist + ' – ' + a.title)}">` +
+  box.innerHTML = `<h2 class="section-title">${esc(t('newTitle'))}</h2><div class="new-row">` + list.map(a =>
+    `<a class="new-item${owned[a.id] ? ' owned' : ''}" href="${albumPath(a)}" onclick="return cardOpen(event,'${esc(a.id)}')" title="${esc(a.artist + ' – ' + a.title)}">` +
     `<div class="new-cover">${a.cover_url ? `<img src="${esc(thumbUrl(a.cover_url))}" loading="lazy" alt="" onerror="if(this.src!=='${esc(a.cover_url)}')this.src='${esc(a.cover_url)}'">` : esc(a.catalog)}</div>` +
-    `<div class="nt">${esc(a.title)}</div><div class="na">${esc(a.artist)} · ${esc(a.year)}</div></div>`).join('') + `</div>`;
+    `<div class="nt">${esc(a.title)}</div><div class="na">${esc(a.artist)} · ${esc(a.year)}</div></a>`).join('') + `</div>`;
   box.style.display = '';
 }
 
+// Indirizzo pubblico di un disco: /d/ecm-1064-65 (pagina con anteprima per social e motori di ricerca)
+function slugify(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function albumPath(a) { return '/d/' + slugify(a.catalog || a.id); }
+// clic su una scheda: apre il disco qui; con Ctrl/Cmd/Maiusc o tasto centrale lascia aprire la pagina in una nuova scheda
+function cardOpen(ev, id) {
+  if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button === 1)) return true;
+  openDetail(id);
+  return false;
+}
+// /?album=ID (dal pulsante "Apri nel catalogo" della pagina pubblica)
+let URL_ALBUM_DONE = false;
+function openFromUrl() {
+  if (URL_ALBUM_DONE) return;
+  URL_ALBUM_DONE = true;
+  const id = new URLSearchParams(location.search).get('album');
+  if (id && ALBUMS.some(a => a.id === id)) openDetail(id);
+}
+async function shareAlbum() {
+  if (!openAlbum) return;
+  const url = location.origin + albumPath(openAlbum);
+  const title = `${openAlbum.artist} – ${openAlbum.title} (${openAlbum.catalog})`;
+  try {
+    if (navigator.share) { await navigator.share({ title, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); } catch (e) { prompt(title, url); return; }
+  const b = document.getElementById('btn-share');
+  b.textContent = t('linkCopied');
+  setTimeout(() => { b.textContent = t('share'); }, 2000);
+}
+let DETAIL_RETURN_FOCUS = null;
 function openDetail(id) {
   openAlbum = ALBUMS.find(a => a.id === id);
   if (!openAlbum) return;
+  const ov = document.getElementById('detail-overlay');
+  if (!ov.classList.contains('open')) DETAIL_RETURN_FOCUS = document.activeElement;
   renderDetail();
-  document.getElementById('detail-overlay').classList.add('open');
+  ov.classList.add('open');
+  document.getElementById('detail-panel').scrollTop = 0;
+  document.getElementById('detail-panel').focus({ preventScroll: true });
 }
 
 function renderDetail() {
@@ -1970,11 +2015,11 @@ function renderRelated(a) {
     const cover = b.cover_url
       ? `<img src="${b.cover_url}" loading="lazy" alt="" onload="this.classList.add('loaded')">`
       : '';
-    return `<div class="related-card" onclick="openDetail('${esc(b.id)}')">
+    return `<a class="related-card" href="${albumPath(b)}" onclick="return cardOpen(event,'${esc(b.id)}')">
       <div class="related-cover">${cover}</div>
       <div class="related-artist">${esc(b.artist)}</div>
       <div class="related-title">${esc(b.title)}</div>
-    </div>`;
+    </a>`;
   }).join('');
   section.style.display = 'block';
 }
@@ -1983,9 +2028,24 @@ function closeDetail(e) {
   if (e.target === document.getElementById('detail-overlay')) closeDetailDirect();
 }
 function closeDetailDirect() {
-  document.getElementById('detail-overlay').classList.remove('open');
+  const ov = document.getElementById('detail-overlay');
+  const wasOpen = ov.classList.contains('open');
+  ov.classList.remove('open');
   openAlbum = null;
+  if (wasOpen && DETAIL_RETURN_FOCUS && document.contains(DETAIL_RETURN_FOCUS)) DETAIL_RETURN_FOCUS.focus({ preventScroll: true });
+  DETAIL_RETURN_FOCUS = null;
 }
+// con la scheda aperta il tasto Tab resta dentro la scheda
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || !document.getElementById('detail-overlay').classList.contains('open')) return;
+  const panel = document.getElementById('detail-panel');
+  const f = [...panel.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.disabled && el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 // ═══════════════════════════════════════════════════════════
 //  OWNED / WISHLIST TOGGLE
