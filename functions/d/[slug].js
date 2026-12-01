@@ -1,7 +1,7 @@
 // Pagina pubblica di un disco: https://nordicgrund.com/d/ecm-1064-65
 // Serve a condividere un disco (anteprima con copertina su social e chat) e a farlo
 // trovare dai motori di ricerca. Il pulsante "Apri nel catalogo" porta all'app.
-import { sbGet, albumIndex, slugify, esc, buyLinks, SITE } from '../_shared.js';
+import { sbGet, albumIndex, slugify, esc, buyLinks, SITE, AFF } from '../_shared.js';
 
 const L = {
   en: { open: 'Open in the catalog', where: 'Where to find it', used: 'used', new: 'new', musicians: 'Musicians',
@@ -115,7 +115,7 @@ export async function onRequestGet({ request, params }) {
     let more = [];
     if (lead) {
       try {
-        more = await sbGet(`/rest/v1/albums?artist_list=cs.${encodeURIComponent(JSON.stringify([lead]).replace(/^\[/, '{').replace(/\]$/, '}'))}&id=neq.${encodeURIComponent(a.id)}&select=id,catalog,year,title,cover_url&order=year&limit=24`);
+        more = await sbGet(`/rest/v1/albums?artist_list=cs.${encodeURIComponent(JSON.stringify([lead]))}&id=neq.${encodeURIComponent(a.id)}&select=id,catalog,year,title,cover_url&order=year&limit=24`);
       } catch (e) { more = []; }
     }
     const title = `${a.artist} – ${a.title} (${a.catalog}${a.year ? ', ' + a.year : ''})`;
@@ -136,7 +136,7 @@ export async function onRequestGet({ request, params }) {
 </div>
 <section aria-labelledby="h-where"><h2 id="h-where">${esc(T.where)}</h2>
 <div class="buy">${links.map(l => `<a href="${esc(l.url)}" rel="sponsored noopener" target="_blank">${esc(l.name)}${l.kind ? `<small>${esc(T[l.kind])}</small>` : ''}</a>`).join('')}</div>
-<p class="note">${esc(T.aff)}</p></section>
+${Object.values(AFF).some(Boolean) ? `<p class="note">${esc(T.aff)}</p>` : ''}</section>
 ${mus.length ? `<section aria-labelledby="h-mus"><h2 id="h-mus">${esc(T.musicians)}</h2><ul class="mus">${mus.map(m => `<li>${esc(m)}</li>`).join('')}</ul></section>` : ''}
 ${more.length ? `<section aria-labelledby="h-more"><h2 id="h-more">${esc(T.more)} ${esc(lead)}</h2><div class="more">${more.map(b =>
   `<a href="/d/${slugify(b.catalog || b.id)}">${b.cover_url ? `<img src="${esc(thumb(b.cover_url))}" alt="" loading="lazy">` : ''}${esc(b.title)}<span>${esc(b.catalog)} · ${esc(b.year || '')}</span></a>`).join('')}</div></section>` : ''}
