@@ -1,8 +1,8 @@
 // https://nordicgrund.com/sitemap.xml : elenco delle pagine per i motori di ricerca
-import { albumIndex, slugify } from './_shared.js';
+import { albumIndex, slugify, SITE } from './_shared.js';
 
 export async function onRequestGet({ request }) {
-  const origin = new URL(request.url).origin;
+  const origin = SITE;
   try {
     const idx = await albumIndex();
     const urls = [`<url><loc>${origin}/</loc><changefreq>weekly</changefreq></url>`]

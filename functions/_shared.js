@@ -1,6 +1,8 @@
 // Codice condiviso dalle pagine dei dischi (/d/...) e dalla sitemap.
 // Gira su Cloudflare Pages Functions, non nel browser.
 
+// indirizzo ufficiale: usato per canonical e sitemap anche quando si visita nordicgrund.pages.dev
+export const SITE = 'https://nordicgrund.com';
 export const SB_URL = 'https://clkrsdddcrwbajlcieug.supabase.co';
 // chiave pubblica (la stessa usata da index.html): legge solo i dati pubblici
 export const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsa3JzZGRkY3J3YmFqbGNpZXVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0Nzk4MDMsImV4cCI6MjEwODA1NTgwM30.tca-MEzvmLIbspN_6S7KvuEBUv_CdfXxSgKfDG6_x0E';
