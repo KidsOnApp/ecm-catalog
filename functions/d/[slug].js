@@ -1,7 +1,7 @@
 // Pagina pubblica di un disco: https://nordicgrund.com/d/ecm-1064-65
 // Serve a condividere un disco (anteprima con copertina su social e chat) e a farlo
 // trovare dai motori di ricerca. Il pulsante "Apri nel catalogo" porta all'app.
-import { sbGet, albumIndex, slugify, esc, buyLinks } from '../_shared.js';
+import { sbGet, albumIndex, slugify, esc, buyLinks, SITE } from '../_shared.js';
 
 const L = {
   en: { open: 'Open in the catalog', where: 'Where to find it', used: 'used', new: 'new', musicians: 'Musicians',
@@ -110,7 +110,7 @@ export async function onRequestGet({ request, params }) {
     }
     const rows = await sbGet(`/rest/v1/albums?id=eq.${encodeURIComponent(hit.id)}&select=id,catalog,year,artist,artist_list,title,notes,musicians,musician_list,cover_url&limit=1`);
     const a = rows[0];
-    const canonical = origin + '/d/' + slugify(a.catalog || a.id);
+    const canonical = SITE + '/d/' + slugify(a.catalog || a.id);
     const lead = (a.artist_list && a.artist_list[0]) || (a.artist || '').split(/\s*[\/,]\s*/)[0];
     let more = [];
     if (lead) {
