@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-01b -->
+<!-- build 2026-12-01c -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -114,7 +114,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .album-meta{display:flex;align-items:center;gap:4px;margin-top:4px}
 .album-year{font-size:10px;color:var(--text3)}
-.album-cat{font-size:9px;color:var(--text3);margin-left:auto;opacity:.6}
+.album-cat{font-size:10px;color:var(--text3);margin-left:auto}
 .ind{width:6px;height:6px;border-radius:50%;flex-shrink:0}
 .ind-owned{background:var(--accent)}
 .ind-wish{background:var(--gold)}
@@ -481,7 +481,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
           <button class="btn btn-close" onclick="closeDetailDirect()" data-i18n-aria="close" aria-label="Close">✕</button>
         </div>
         <div id="detail-purchase">
-          <label data-i18n="purchaseDate">Data di acquisto</label>
+          <label for="purchase-date-input" data-i18n="purchaseDate">Data di acquisto</label>
           <input type="date" id="purchase-date-input" onchange="savePurchaseDate(this.value)">
         </div>
       </div>
