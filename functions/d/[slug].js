@@ -46,7 +46,7 @@ main{max-width:960px;margin:0 auto;padding:24px 20px 40px}
 h1{font-size:28px;font-weight:400;margin:4px 0 6px}
 .artist{font-size:18px;margin:0 0 4px}
 .year{color:#a8a8a8}
-.btn{display:inline-block;margin-top:16px;padding:10px 16px;border-radius:6px;background:#2d7adb;color:#fff;text-decoration:none;font-weight:600}
+.btn{display:inline-block;margin-top:16px;padding:10px 16px;border-radius:6px;background:#1f66c4;color:#fff;text-decoration:none;font-weight:600}
 h2{font-size:12px;color:#a8a8a8;letter-spacing:.1em;text-transform:uppercase;margin:28px 0 10px;font-weight:400}
 .buy{display:flex;flex-wrap:wrap;gap:8px}
 .buy a{padding:8px 13px;border:1px solid #444;border-radius:18px;color:#e8e8e8;text-decoration:none;font-size:14px;background:#181818}
