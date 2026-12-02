@@ -6,19 +6,19 @@ import { sbGet, albumIndex, slugify, esc, buyLinks, SITE, AFF } from '../_shared
 const L = {
   en: { open: 'Open in the catalog', where: 'Where to find it', used: 'used', new: 'new', musicians: 'Musicians',
         more: 'More by', aff: 'Affiliate links: if you buy, Nordicgrund may earn a small commission at no cost to you.',
-        indep: 'Independent fan catalog, not affiliated with ECM Records.', notFound: 'Album not found', back: 'Go to the catalog' },
+        indep: 'Independent fan catalog, not affiliated with ECM Records.', notFound: 'Album not found', about: 'About this album', wiki: 'Text from Wikipedia, licensed', back: 'Go to the catalog' },
   it: { open: 'Apri nel catalogo', where: 'Dove trovarlo', used: 'usato', new: 'nuovo', musicians: 'Musicisti',
         more: 'Altri dischi di', aff: 'Link affiliati: se acquisti, Nordicgrund può ricevere una piccola commissione, senza costi per te.',
-        indep: 'Catalogo indipendente di un appassionato, non affiliato a ECM Records.', notFound: 'Disco non trovato', back: 'Vai al catalogo' },
+        indep: 'Catalogo indipendente di un appassionato, non affiliato a ECM Records.', notFound: 'Disco non trovato', about: 'Il disco', wiki: 'Testo da Wikipedia, licenza', back: 'Vai al catalogo' },
   fr: { open: 'Ouvrir dans le catalogue', where: 'Où le trouver', used: 'occasion', new: 'neuf', musicians: 'Musiciens',
         more: 'Autres albums de', aff: 'Liens affiliés : si vous achetez, Nordicgrund peut recevoir une petite commission, sans frais pour vous.',
-        indep: 'Catalogue indépendant de passionné, non affilié à ECM Records.', notFound: 'Album introuvable', back: 'Aller au catalogue' },
+        indep: 'Catalogue indépendant de passionné, non affilié à ECM Records.', notFound: 'Album introuvable', about: 'L’album', wiki: 'Texte issu de Wikipédia, licence', back: 'Aller au catalogue' },
   de: { open: 'Im Katalog öffnen', where: 'Wo erhältlich', used: 'gebraucht', new: 'neu', musicians: 'Musiker',
         more: 'Weitere Alben von', aff: 'Affiliate-Links: Wenn Sie kaufen, erhält Nordicgrund eventuell eine kleine Provision, ohne Kosten für Sie.',
-        indep: 'Unabhängiger Fan-Katalog, nicht mit ECM Records verbunden.', notFound: 'Album nicht gefunden', back: 'Zum Katalog' },
+        indep: 'Unabhängiger Fan-Katalog, nicht mit ECM Records verbunden.', notFound: 'Album nicht gefunden', about: 'Über das Album', wiki: 'Text aus Wikipedia, Lizenz', back: 'Zum Katalog' },
   es: { open: 'Abrir en el catálogo', where: 'Dónde encontrarlo', used: 'usado', new: 'nuevo', musicians: 'Músicos',
         more: 'Más discos de', aff: 'Enlaces de afiliado: si compras, Nordicgrund puede recibir una pequeña comisión, sin coste para ti.',
-        indep: 'Catálogo independiente de un aficionado, no afiliado a ECM Records.', notFound: 'Disco no encontrado', back: 'Ir al catálogo' }
+        indep: 'Catálogo independiente de un aficionado, no afiliado a ECM Records.', notFound: 'Disco no encontrado', about: 'Sobre el disco', wiki: 'Texto de Wikipedia, licencia', back: 'Ir al catálogo' }
 };
 function pickLang(req) {
   const al = (req.headers.get('accept-language') || '').toLowerCase();
@@ -52,6 +52,7 @@ h2{font-size:12px;color:#a8a8a8;letter-spacing:.1em;text-transform:uppercase;mar
 .buy a{padding:8px 13px;border:1px solid #444;border-radius:18px;color:#e8e8e8;text-decoration:none;font-size:14px;background:#181818}
 .buy a small{color:#a8a8a8;margin-left:5px}
 .note{font-size:12px;color:#a8a8a8;margin-top:8px}
+.intro p{margin:0 0 10px;color:#d0d0d0;max-width:70ch}
 ul.mus{padding-left:18px;margin:0}
 .more{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .more a{color:#e8e8e8;text-decoration:none;font-size:13px}
@@ -108,7 +109,7 @@ export async function onRequestGet({ request, params }) {
         body: `<main><h1>${esc(T.notFound)}</h1><p><a href="/">${esc(T.back)}</a></p></main>` }),
         { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
     }
-    const rows = await sbGet(`/rest/v1/albums?id=eq.${encodeURIComponent(hit.id)}&select=id,catalog,year,artist,artist_list,title,notes,musicians,musician_list,cover_url&limit=1`);
+    const rows = await sbGet(`/rest/v1/albums?id=eq.${encodeURIComponent(hit.id)}&select=id,catalog,year,artist,artist_list,title,notes,musicians,musician_list,cover_url,wiki&limit=1`);
     const a = rows[0];
     const canonical = SITE + '/d/' + slugify(a.catalog || a.id);
     const lead = (a.artist_list && a.artist_list[0]) || (a.artist || '').split(/\s*[\/,]\s*/)[0];
@@ -122,6 +123,13 @@ export async function onRequestGet({ request, params }) {
     const mus = (a.musician_list && a.musician_list.length ? a.musician_list : (a.musicians || '').split(/\s*,\s*/)).filter(Boolean);
     const desc = [`${a.catalog}${a.year ? ' · ' + a.year : ''}`, mus.slice(0, 6).join(', ')].filter(Boolean).join(' — ');
     const links = buyLinks(a);
+    const w = a.wiki || null;
+    const wl = w ? (w[lang] ? lang : (w.en ? 'en' : Object.keys(w)[0])) : null;
+    const wi = wl ? w[wl] : null;
+    const introHtml = wi && wi.text ? `<section class="intro" aria-labelledby="h-about"><h2 id="h-about">${esc(T.about)}</h2>
+<div lang="${wl}">${wi.text.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</div>
+<p class="note"><a href="${esc(wi.url)}" rel="noopener">${esc(T.wiki)}</a> <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a></p></section>` : '';
+    const descText = wi && wi.text ? wi.text.replace(/\s+/g, ' ').slice(0, 200).replace(/\s\S*$/, '') + '…' : null;
     const body = `<main>
 <div class="top">
   <div class="cover">${a.cover_url ? `<img src="${esc(a.cover_url)}" alt="${esc(a.artist + ' – ' + a.title)}" width="600" height="600">` : ''}</div>
@@ -134,6 +142,7 @@ export async function onRequestGet({ request, params }) {
     <a class="btn" href="/?album=${encodeURIComponent(a.id)}">${esc(T.open)}</a>
   </div>
 </div>
+${introHtml}
 <section aria-labelledby="h-where"><h2 id="h-where">${esc(T.where)}</h2>
 <div class="buy">${links.map(l => `<a href="${esc(l.url)}" rel="sponsored noopener" target="_blank">${esc(l.name)}${l.kind ? `<small>${esc(T[l.kind])}</small>` : ''}</a>`).join('')}</div>
 ${Object.values(AFF).some(Boolean) ? `<p class="note">${esc(T.aff)}</p>` : ''}</section>
@@ -148,7 +157,7 @@ ${more.length ? `<section aria-labelledby="h-more"><h2 id="h-more">${esc(T.more)
       datePublished: a.year || undefined, image: a.cover_url || undefined,
       recordLabel: { '@type': 'Organization', name: 'ECM Records' }, catalogNumber: a.catalog
     };
-    return new Response(page({ lang, title: title + ' · Nordicgrund', desc, url: canonical, image: a.cover_url, body, jsonld }), {
+    return new Response(page({ lang, title: title + ' · Nordicgrund', desc: descText || desc, url: canonical, image: a.cover_url, body, jsonld }), {
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600', 'vary': 'accept-language' }
     });
   } catch (e) {
