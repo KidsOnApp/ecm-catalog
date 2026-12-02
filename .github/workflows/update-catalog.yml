@@ -10,6 +10,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -38,3 +41,10 @@ jobs:
         run: |
           pip install pillow
           python make_thumbs.py
+      - name: 5. Copia le nuove copertine nel sito
+        run: |
+          python mirror_covers.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add covers
+          if git diff --cached --quiet; then echo "Nessuna copertina nuova"; else git commit -m "Copertine copiate nel sito" && git push; fi
