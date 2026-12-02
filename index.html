@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-01c -->
+<!-- build 2026-12-02 -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -210,6 +210,9 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
   text-decoration:none;border-bottom:1px dotted var(--border2);padding-bottom:1px;transition:all .15s}
 .mb-link:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .no-credits{font-size:11px;color:var(--text3);font-style:italic}
+.intro-text{font-size:13px;line-height:1.6;color:var(--text2);white-space:pre-line;max-height:9.6em;overflow:hidden;position:relative}
+.intro-text.open{max-height:none}
+.intro-more{background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:6px 0;min-height:24px}
 .buy-links{display:flex;flex-wrap:wrap;gap:8px}
 .buy-links a{display:inline-block;padding:7px 12px;border:1px solid var(--border2);border-radius:16px;color:var(--text);
   text-decoration:none;font-size:12px;background:var(--bg3)}
@@ -487,6 +490,12 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
       </div>
     </div>
     <div id="detail-sections">
+      <div id="intro-section" style="display:none">
+        <h2 class="section-title" data-i18n="introTitle">About this album</h2>
+        <div class="intro-text" id="intro-text"></div>
+        <button class="intro-more" id="intro-more" onclick="toggleIntro()" aria-expanded="false" data-i18n="introMore">Show more</button>
+        <div class="source-note" id="intro-note"></div>
+      </div>
       <div id="buy-section">
         <div class="section-title" data-i18n="buyTitle">Dove trovarlo</div>
         <div class="buy-links" id="buy-links"></div>
@@ -536,7 +545,7 @@ const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsIn
 // ═══════════════════════════════════════════════════════════
 const I18N = {
   en: {
-    titleTag:'Nordicgrund · discography catalog', sortBy:'Sort by', share:'Share', linkCopied:'Link copied', close:'Close', loading:'Loading catalog…', loadingN:'Loading… {n} albums', loadError:'Loading error: ',
+    titleTag:'Nordicgrund · discography catalog', introTitle:'About this album', introMore:'Show more', introLess:'Show less', introFrom:'Text from {link}, licensed CC BY-SA 4.0.', sortBy:'Sort by', share:'Share', linkCopied:'Link copied', close:'Close', loading:'Loading catalog…', loadingN:'Loading… {n} albums', loadError:'Loading error: ',
     personal:'Personal catalog', secCatalog:'Catalog', all:'All', owned:'My records', wishlist:'Wishlist',
     secSeries:'Series', secConcerts:'Concerts', artistsLive:'Artists on tour',
     search:'Search artist, title, catalog…', decade:'Decade', sortCat:'Catalog', sortYear:'Year', sortArtist:'Artist', sortTitle:'Title', sortNext:'Next concert',
@@ -555,7 +564,7 @@ const I18N = {
     bioFrom:'Biography from {link}, licensed CC BY-SA.', photoCredit:'Photo: {credit}, {license}, via {link}.', bioToggle:'Click the text to expand or collapse'
   },
   it: {
-    titleTag:'Nordicgrund · catalogo discografico', sortBy:'Ordina per', share:'Condividi', linkCopied:'Link copiato', close:'Chiudi', loading:'Caricamento catalogo…', loadingN:'Caricamento… {n} album', loadError:'Errore caricamento: ',
+    titleTag:'Nordicgrund · catalogo discografico', introTitle:'Il disco', introMore:'Mostra tutto', introLess:'Mostra meno', introFrom:'Testo da {link}, licenza CC BY-SA 4.0.', sortBy:'Ordina per', share:'Condividi', linkCopied:'Link copiato', close:'Chiudi', loading:'Caricamento catalogo…', loadingN:'Caricamento… {n} album', loadError:'Errore caricamento: ',
     personal:'Catalogo personale', secCatalog:'Catalogo', all:'Tutto', owned:'Miei dischi', wishlist:'Wishlist',
     secSeries:'Serie', secConcerts:'Concerti', artistsLive:'Artisti in concerto',
     search:'Cerca artista, titolo, catalogo…', decade:'Decade', sortCat:'Catalogo', sortYear:'Anno', sortArtist:'Artista', sortTitle:'Titolo', sortNext:'Prossimo concerto',
@@ -574,7 +583,7 @@ const I18N = {
     bioFrom:'Biografia da {link}, licenza CC BY-SA.', photoCredit:'Foto: {credit}, {license}, tramite {link}.', bioToggle:'Clic sul testo per espandere o ridurre'
   },
   fr: {
-    titleTag:'Nordicgrund · catalogue discographique', sortBy:'Trier par', share:'Partager', linkCopied:'Lien copié', close:'Fermer', loading:'Chargement du catalogue…', loadingN:'Chargement… {n} albums', loadError:'Erreur de chargement : ',
+    titleTag:'Nordicgrund · catalogue discographique', introTitle:'L\'album', introMore:'Afficher tout', introLess:'Afficher moins', introFrom:'Texte issu de {link}, licence CC BY-SA 4.0.', sortBy:'Trier par', share:'Partager', linkCopied:'Lien copié', close:'Fermer', loading:'Chargement du catalogue…', loadingN:'Chargement… {n} albums', loadError:'Erreur de chargement : ',
     personal:'Catalogue personnel', secCatalog:'Catalogue', all:'Tout', owned:'Mes disques', wishlist:'Liste de souhaits',
     secSeries:'Séries', secConcerts:'Concerts', artistsLive:'Artistes en concert',
     search:'Rechercher artiste, titre, catalogue…', decade:'Décennie', sortCat:'Catalogue', sortYear:'Année', sortArtist:'Artiste', sortTitle:'Titre', sortNext:'Prochain concert',
@@ -593,7 +602,7 @@ const I18N = {
     bioFrom:'Biographie issue de {link}, licence CC BY-SA.', photoCredit:'Photo : {credit}, {license}, via {link}.', bioToggle:'Cliquez sur le texte pour développer ou réduire'
   },
   de: {
-    titleTag:'Nordicgrund · Diskografie-Katalog', sortBy:'Sortieren nach', share:'Teilen', linkCopied:'Link kopiert', close:'Schließen', loading:'Katalog wird geladen…', loadingN:'Lädt… {n} Alben', loadError:'Ladefehler: ',
+    titleTag:'Nordicgrund · Diskografie-Katalog', introTitle:'Über das Album', introMore:'Alles anzeigen', introLess:'Weniger anzeigen', introFrom:'Text aus {link}, Lizenz CC BY-SA 4.0.', sortBy:'Sortieren nach', share:'Teilen', linkCopied:'Link kopiert', close:'Schließen', loading:'Katalog wird geladen…', loadingN:'Lädt… {n} Alben', loadError:'Ladefehler: ',
     personal:'Persönlicher Katalog', secCatalog:'Katalog', all:'Alle', owned:'Meine Platten', wishlist:'Wunschliste',
     secSeries:'Serien', secConcerts:'Konzerte', artistsLive:'Künstler live',
     search:'Künstler, Titel, Katalog suchen…', decade:'Jahrzehnt', sortCat:'Katalog', sortYear:'Jahr', sortArtist:'Künstler', sortTitle:'Titel', sortNext:'Nächstes Konzert',
@@ -612,7 +621,7 @@ const I18N = {
     bioFrom:'Biografie von {link}, Lizenz CC BY-SA.', photoCredit:'Foto: {credit}, {license}, über {link}.', bioToggle:'Text anklicken zum Ein- oder Ausklappen'
   },
   es: {
-    titleTag:'Nordicgrund · catálogo discográfico', sortBy:'Ordenar por', share:'Compartir', linkCopied:'Enlace copiado', close:'Cerrar', loading:'Cargando catálogo…', loadingN:'Cargando… {n} álbumes', loadError:'Error de carga: ',
+    titleTag:'Nordicgrund · catálogo discográfico', introTitle:'Sobre el disco', introMore:'Mostrar todo', introLess:'Mostrar menos', introFrom:'Texto de {link}, licencia CC BY-SA 4.0.', sortBy:'Ordenar por', share:'Compartir', linkCopied:'Enlace copiado', close:'Cerrar', loading:'Cargando catálogo…', loadingN:'Cargando… {n} álbumes', loadError:'Error de carga: ',
     personal:'Catálogo personal', secCatalog:'Catálogo', all:'Todo', owned:'Mis discos', wishlist:'Lista de deseos',
     secSeries:'Series', secConcerts:'Conciertos', artistsLive:'Artistas en concierto',
     search:'Buscar artista, título, catálogo…', decade:'Década', sortCat:'Catálogo', sortYear:'Año', sortArtist:'Artista', sortTitle:'Título', sortNext:'Próximo concierto',
@@ -1816,6 +1825,41 @@ function buyLinks(a) {
     { name: 'Discogs', kind: '', url: `https://www.discogs.com/search/?q=${qa}&type=release` }
   ];
 }
+// Introduzione dell'album da Wikipedia (colonna wiki), caricata quando si apre la scheda
+const WIKI_CACHE = new Map();
+async function loadIntro(a) {
+  const sec = document.getElementById('intro-section');
+  sec.style.display = 'none';
+  let w = WIKI_CACHE.get(a.id);
+  if (w === undefined) {
+    try {
+      const r = await sbGet(`/rest/v1/albums?id=eq.${encodeURIComponent(a.id)}&select=wiki`);
+      w = (r && r[0] && r[0].wiki) || null;
+    } catch (e) { w = null; }
+    WIKI_CACHE.set(a.id, w);
+  }
+  if (!openAlbum || openAlbum.id !== a.id || !w) return;
+  const lang = w[LANG] ? LANG : (w.en ? 'en' : Object.keys(w)[0]);
+  const it = w[lang];
+  if (!it || !it.text) return;
+  const box = document.getElementById('intro-text');
+  box.textContent = it.text;
+  box.lang = lang;
+  box.classList.remove('open');
+  const more = document.getElementById('intro-more');
+  more.textContent = t('introMore');
+  more.setAttribute('aria-expanded', 'false');
+  document.getElementById('intro-note').innerHTML =
+    t('introFrom', { link: `<a href="${esc(it.url)}" target="_blank" rel="noopener">Wikipedia</a>` });
+  sec.style.display = '';
+  more.style.display = box.scrollHeight > box.clientHeight + 4 ? '' : 'none';
+}
+function toggleIntro() {
+  const box = document.getElementById('intro-text'), more = document.getElementById('intro-more');
+  const open = box.classList.toggle('open');
+  more.textContent = t(open ? 'introLess' : 'introMore');
+  more.setAttribute('aria-expanded', String(open));
+}
 function renderBuy(a) {
   document.getElementById('buy-links').innerHTML = buyLinks(a).map(l =>
     `<a href="${esc(l.url)}" target="_blank" rel="sponsored noopener">${esc(l.name)}${l.kind ? `<small>${esc(t(l.kind))}</small>` : ''}</a>`).join('');
@@ -1902,6 +1946,7 @@ function renderDetail() {
   document.getElementById('detail-musicians').textContent = a.musicians || '';
   document.getElementById('detail-notes').textContent     = a.notes || '';
   renderBuy(a);
+  loadIntro(a);
 
   const img = document.getElementById('detail-cover-img');
   if (a.cover_url) {
