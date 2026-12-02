@@ -62,7 +62,11 @@ footer{max-width:960px;margin:0 auto;padding:0 20px 30px;color:#a8a8a8;font-size
 @media (max-width:640px){.cover{flex-basis:100%}h1{font-size:24px}}
 `;
 
-function thumb(u) { return u && u.includes('/public/covers/') ? u.replace('/public/covers/', '/public/covers/thumbs/') : u; }
+const PUB = '/storage/v1/object/public/covers/';
+function coverName(u) { const i = (u || '').indexOf(PUB); return i >= 0 ? u.slice(i + PUB.length) : null; }
+// copertine copiate nel sito (/covers/...); l'originale in Supabase resta come ripiego
+function local(u) { const n = coverName(u); return n ? '/covers/' + n : u; }
+function thumb(u) { const n = coverName(u); return n ? '/covers/thumbs/' + n : u; }
 
 function page({ lang, title, desc, url, image, body, jsonld }) {
   return `<!DOCTYPE html>
@@ -132,7 +136,7 @@ export async function onRequestGet({ request, params }) {
     const descText = wi && wi.text ? wi.text.replace(/\s+/g, ' ').slice(0, 200).replace(/\s\S*$/, '') + '…' : null;
     const body = `<main>
 <div class="top">
-  <div class="cover">${a.cover_url ? `<img src="${esc(a.cover_url)}" alt="${esc(a.artist + ' – ' + a.title)}" width="600" height="600">` : ''}</div>
+  <div class="cover">${a.cover_url ? `<img src="${esc(local(a.cover_url))}" data-remote="${esc(a.cover_url)}" onerror="if(this.dataset.remote&&this.src!==this.dataset.remote)this.src=this.dataset.remote" alt="${esc(a.artist + ' – ' + a.title)}" width="600" height="600">` : ''}</div>
   <div class="meta">
     <div class="cat">${esc(a.catalog)}</div>
     <h1>${esc(a.title)}</h1>
@@ -148,7 +152,7 @@ ${introHtml}
 ${Object.values(AFF).some(Boolean) ? `<p class="note">${esc(T.aff)}</p>` : ''}</section>
 ${mus.length ? `<section aria-labelledby="h-mus"><h2 id="h-mus">${esc(T.musicians)}</h2><ul class="mus">${mus.map(m => `<li>${esc(m)}</li>`).join('')}</ul></section>` : ''}
 ${more.length ? `<section aria-labelledby="h-more"><h2 id="h-more">${esc(T.more)} ${esc(lead)}</h2><div class="more">${more.map(b =>
-  `<a href="/d/${slugify(b.catalog || b.id)}">${b.cover_url ? `<img src="${esc(thumb(b.cover_url))}" alt="" loading="lazy">` : ''}${esc(b.title)}<span>${esc(b.catalog)} · ${esc(b.year || '')}</span></a>`).join('')}</div></section>` : ''}
+  `<a href="/d/${slugify(b.catalog || b.id)}">${b.cover_url ? `<img src="${esc(thumb(b.cover_url))}" data-remote="${esc(b.cover_url)}" onerror="if(this.dataset.remote&&this.src!==this.dataset.remote)this.src=this.dataset.remote" alt="" loading="lazy">` : ''}${esc(b.title)}<span>${esc(b.catalog)} · ${esc(b.year || '')}</span></a>`).join('')}</div></section>` : ''}
 </main>
 <footer>${esc(T.indep)} · <a href="/">nordicgrund.com</a></footer>`;
     const jsonld = {
@@ -157,7 +161,9 @@ ${more.length ? `<section aria-labelledby="h-more"><h2 id="h-more">${esc(T.more)
       datePublished: a.year || undefined, image: a.cover_url || undefined,
       recordLabel: { '@type': 'Organization', name: 'ECM Records' }, catalogNumber: a.catalog
     };
-    return new Response(page({ lang, title: title + ' · Nordicgrund', desc: descText || desc, url: canonical, image: a.cover_url, body, jsonld }), {
+    const ogImage = a.cover_url ? (coverName(a.cover_url) ? SITE + local(a.cover_url) : a.cover_url) : null;
+    jsonld.image = ogImage || undefined;
+    return new Response(page({ lang, title: title + ' · Nordicgrund', desc: descText || desc, url: canonical, image: ogImage, body, jsonld }), {
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600', 'vary': 'accept-language' }
     });
   } catch (e) {
