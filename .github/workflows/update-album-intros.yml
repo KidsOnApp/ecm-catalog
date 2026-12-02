@@ -1,0 +1,33 @@
+name: Update Album Intros
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Solo questi numeri di catalogo, separati da punto e virgola (vuoto = tutti)'
+        type: string
+        default: ''
+      apply:
+        description: 'Applica (se spento: solo simulazione)'
+        type: boolean
+        default: false
+
+jobs:
+  intros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      ONLY:                 ${{ inputs.only }}
+      SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Introduzioni degli album da Wikipedia
+        run: |
+          args=()
+          if [ -n "$ONLY" ]; then args=(--only "$ONLY"); fi
+          if [ "${{ inputs.apply }}" = "true" ]; then args+=(--apply); fi
+          python update_album_intros.py "${args[@]}"
