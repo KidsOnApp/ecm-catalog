@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-02 -->
+<!-- build 2026-12-02b -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -1442,7 +1442,7 @@ function showScanAlbum(a, keepRating) {
   const box = document.getElementById('scan-result');
   const prevR = keepRating ? (document.getElementById('sr-rating') || {}).innerHTML : '';
   box.innerHTML =
-    `<div class="sr-card"><div class="sr-cover">${a.cover_url ? `<img src="${esc(a.cover_url)}" alt="">` : ''}</div>` +
+    `<div class="sr-card"><div class="sr-cover">${a.cover_url ? `<img src="${esc(coverSrc(a.cover_url))}" alt="">` : ''}</div>` +
     `<div><div class="sr-title">${esc(a.title)}</div><div class="sr-sub">${esc(a.artist)} · ${esc(a.year)}</div>` +
     `<div class="sr-cat">${esc(a.catalog)}</div></div></div>` +
     scanStatusHtml(a) +
@@ -1549,7 +1549,20 @@ function sortFiltered() {
 // Copertine già caricate: al ridisegno della griglia restano visibili (niente lampeggio nero)
 const LOADED_COVERS = new Set();
 // Miniatura (covers/thumbs/...) per la griglia; se manca, l'immagine ricade sull'originale
-function thumbUrl(u) { return u && u.includes('/public/covers/') && !u.includes('/covers/thumbs/') ? u.replace('/public/covers/', '/public/covers/thumbs/') : u; }
+// Le copertine sono copiate nel sito (/covers/ e /covers/thumbs/, servite da Cloudflare);
+// se un file manca si ripiega sull'originale in Supabase Storage.
+const SB_PUB = SB_URL + '/storage/v1/object/public/covers/';
+function coverName(u) { return u && u.startsWith(SB_PUB) ? u.slice(SB_PUB.length) : null; }
+function coverSrc(u) { const n = coverName(u); return n ? '/covers/' + n : u; }
+function thumbUrl(u) { const n = coverName(u); return n ? '/covers/thumbs/' + n : u; }
+document.addEventListener('error', e => {
+  const el = e.target;
+  if (!el || el.tagName !== 'IMG') return;
+  const src = el.getAttribute('src') || '';
+  const step = el.dataset.fb || '';
+  if (src.startsWith('/covers/') && !step) { el.dataset.fb = '1'; el.src = SB_PUB + src.slice(8); }
+  else if (step === '1' && src.includes('/covers/thumbs/')) { el.dataset.fb = '2'; el.src = src.replace('/covers/thumbs/', '/covers/'); }
+}, true);
 let GRID_TOKEN = 0;
 
 function renderGrid() {
@@ -1571,7 +1584,7 @@ function renderGrid() {
     const ind = isOwned ? '<span class="ind ind-owned"></span>'
                : isWish ? '<span class="ind ind-wish"></span>' : '';
     const cover = a.cover_url
-      ? `<img src="${thumbUrl(a.cover_url)}"${LOADED_COVERS.has(a.cover_url) ? ' class="loaded"' : ''} loading="lazy" decoding="async" alt="" data-full="${esc(a.cover_url)}" onload="LOADED_COVERS.add(this.dataset.full);this.classList.add('loaded')" onerror="if(this.src!==this.dataset.full)this.src=this.dataset.full">`
+      ? `<img src="${thumbUrl(a.cover_url)}"${LOADED_COVERS.has(a.cover_url) ? ' class="loaded"' : ''} loading="lazy" decoding="async" alt="" data-full="${esc(a.cover_url)}" onload="LOADED_COVERS.add(this.dataset.full);this.classList.add('loaded')">`
       : '';
     const lv = albumLive(a);
     const liveMark = lv.lead.length
@@ -1880,7 +1893,7 @@ function renderNewStrip(show) {
     .sort((x, y) => (yr(y) - yr(x)) || (catNum(y) - catNum(x))).slice(0, 14);
   box.innerHTML = `<h2 class="section-title">${esc(t('newTitle'))}</h2><div class="new-row">` + list.map(a =>
     `<a class="new-item${owned[a.id] ? ' owned' : ''}" href="${albumPath(a)}" onclick="return cardOpen(event,'${esc(a.id)}')" title="${esc(a.artist + ' – ' + a.title)}">` +
-    `<div class="new-cover">${a.cover_url ? `<img src="${esc(thumbUrl(a.cover_url))}" loading="lazy" alt="" onerror="if(this.src!=='${esc(a.cover_url)}')this.src='${esc(a.cover_url)}'">` : esc(a.catalog)}</div>` +
+    `<div class="new-cover">${a.cover_url ? `<img src="${esc(thumbUrl(a.cover_url))}" loading="lazy" alt="">` : esc(a.catalog)}</div>` +
     `<div class="nt">${esc(a.title)}</div><div class="na">${esc(a.artist)} · ${esc(a.year)}</div></a>`).join('') + `</div>`;
   box.style.display = '';
 }
@@ -1950,7 +1963,8 @@ function renderDetail() {
 
   const img = document.getElementById('detail-cover-img');
   if (a.cover_url) {
-    img.src = a.cover_url;
+    delete img.dataset.fb;
+    img.src = coverSrc(a.cover_url);
     img.style.display = '';
   } else {
     img.src = '';
@@ -2058,7 +2072,7 @@ function renderRelated(a) {
   document.getElementById('related-count').textContent = `(${related.length})`;
   document.getElementById('related-list').innerHTML = related.map(b => {
     const cover = b.cover_url
-      ? `<img src="${b.cover_url}" loading="lazy" alt="" onload="this.classList.add('loaded')">`
+      ? `<img src="${esc(thumbUrl(b.cover_url))}" loading="lazy" alt="" onload="this.classList.add('loaded')">`
       : '';
     return `<a class="related-card" href="${albumPath(b)}" onclick="return cardOpen(event,'${esc(b.id)}')">
       <div class="related-cover">${cover}</div>
@@ -2139,7 +2153,9 @@ function quickZoom(ev, id) {
   ev.stopPropagation();
   const a = ALBUMS.find(x => x.id === id);
   if (!a || !a.cover_url) return;
-  document.getElementById('lb-img').src = a.cover_url;
+  const lb = document.getElementById('lb-img');
+  delete lb.dataset.fb;
+  lb.src = coverSrc(a.cover_url);
   document.getElementById('lb-cap').innerHTML =
     `${esc(a.title)}<small>${esc(a.artist)} · ${esc(a.catalog)} ${esc(a.year)}</small>`;
   document.getElementById('lightbox').classList.add('open');

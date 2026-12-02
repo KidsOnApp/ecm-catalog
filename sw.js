@@ -4,7 +4,7 @@
 //  - copertine (Supabase Storage): copia locale, ricontrollata dopo 30 giorni
 //  - tutto il resto (dati Supabase, MusicBrainz, ...) passa direttamente dalla rete
 const SHELL = 'ng-shell-v2';
-const COVERS = 'ng-covers-v1';
+const COVERS = 'ng-covers-v2';
 const STATIC = ['concerts_match.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const COVER_PATH = '/storage/v1/object/public/covers/';
 const COVER_MAX_AGE = 30 * 24 * 3600 * 1000;
@@ -31,7 +31,8 @@ async function staleWhileRevalidate(cacheName, key, request) {
 
 async function fetchCover(url) {
   const r = await fetch(url, { mode: 'cors', credentials: 'omit' });
-  if (!r.ok) return r;
+  // salva solo immagini vere (una pagina d'errore non deve finire in cache come copertina)
+  if (!r.ok || !(r.headers.get('Content-Type') || '').startsWith('image/')) return r;
   const blob = await r.blob();
   const headers = new Headers({ 'Content-Type': r.headers.get('Content-Type') || 'image/jpeg', 'x-cached-at': String(Date.now()) });
   const cache = await caches.open(COVERS);
@@ -59,6 +60,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  // copertine copiate nel sito: copia locale; se mancano (404) l'app ripiega su Supabase
+  if (url.pathname.startsWith('/covers/')) {
+    e.respondWith(cover(url.origin + url.pathname));
+    return;
+  }
   // solo la pagina principale e' servita dalla copia locale; /d/..., /sitemap.xml ecc. vanno sempre in rete
   if (req.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) {
     // i parametri (?v=..., ritorno dal login) non cambiano la pagina servita
