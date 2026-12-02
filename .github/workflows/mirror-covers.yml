@@ -1,0 +1,34 @@
+name: Mirror Covers To Site
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Ricopia anche i file gia presenti'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Copia le copertine nel sito
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then python mirror_covers.py --force; else python mirror_covers.py; fi
+      - name: Commit e push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add covers
+          if git diff --cached --quiet; then echo "Nessuna copertina nuova"; else git commit -m "Copertine copiate nel sito" && git push; fi
