@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-02b -->
+<!-- build 2026-12-02c -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -218,17 +218,35 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
   text-decoration:none;font-size:12px;background:var(--bg3)}
 .buy-links a:hover{border-color:var(--accent);color:var(--accent)}
 .buy-links a small{color:var(--text3);margin-left:4px}
-#new-strip{margin-bottom:18px}
-#new-strip .section-title{margin:0 0 8px}
-.new-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
-.new-item{flex:0 0 132px;cursor:pointer;scroll-snap-align:start;color:inherit;text-decoration:none;display:block}
-.new-cover{width:132px;height:132px;border-radius:4px;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;
+/* ── VETRINA NUOVE USCITE ── */
+#new-strip{margin-bottom:22px;padding:16px;border:1px solid var(--border);border-radius:8px;
+  background:linear-gradient(180deg,#141414,#0e0e0e)}
+#new-strip .section-title{margin:0 0 12px}
+.nv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.nv-hero{display:flex;gap:18px;color:inherit;text-decoration:none;min-width:0}
+.nv-hero .nv-cover{flex:0 0 auto;width:min(260px,42%);aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--bg3);
+  box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.nv-hero img,.nv-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.nv-hero:hover img,.nv-item:hover img{transform:scale(1.03)}
+.nv-meta{min-width:0;display:flex;flex-direction:column;gap:4px;padding-top:2px}
+.nv-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.nv-title{font-size:22px;line-height:1.2;font-weight:400;color:var(--text);margin:2px 0}
+.nv-artist{font-size:14px;color:var(--text2)}
+.nv-intro{font-size:12.5px;line-height:1.55;color:var(--text2);margin-top:8px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.nv-cta{margin-top:10px;font-size:12px;color:var(--accent)}
+.nv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nv-item{color:inherit;text-decoration:none;min-width:0;display:block}
+.nv-item .nv-cover{aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--bg3);display:flex;align-items:center;justify-content:center;
   color:var(--text3);font-size:11px}
-.new-cover img{width:100%;height:100%;object-fit:cover}
-.new-item .nt{font-size:12px;color:var(--text);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.new-item .na{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.new-item.owned .new-cover{outline:2px solid var(--accent);outline-offset:-2px}
-@media (max-width:720px){.new-item{flex-basis:108px}.new-cover{width:108px;height:108px}}
+.nv-item .nt{font-size:12px;color:var(--text);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-item .na{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-hero.owned .nv-cover,.nv-item.owned .nv-cover{outline:2px solid var(--accent);outline-offset:-2px}
+@media (max-width:1100px){.nv{grid-template-columns:1fr}.nv-hero .nv-cover{width:min(240px,40%)}}
+@media (max-width:720px){
+  #new-strip{padding:12px;margin-left:-4px;margin-right:-4px}
+  .nv-hero{gap:12px}.nv-hero .nv-cover{width:44%}.nv-title{font-size:18px}.nv-intro{-webkit-line-clamp:4}
+  .nv-grid{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;padding-bottom:4px}
+  .nv-grid .nv-item{flex:0 0 38%;scroll-snap-align:start}}
 .related-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .related-card{display:block;color:inherit;text-decoration:none;background:var(--bg3);border:1px solid var(--border);border-radius:4px;
   padding:8px;cursor:pointer;transition:all .15s}
@@ -1884,18 +1902,46 @@ function renderBuy(a) {
 //  NUOVE USCITE: gli ultimi numeri di catalogo ECM, in cima alla vista "Tutto"
 // ═══════════════════════════════════════════════════════════
 function catNum(a) { const m = /^ECM\s*(\d{4})/i.exec(a.catalog || ''); return m ? parseInt(m[1], 10) : 0; }
+let NEW_KEY = '';
 function renderNewStrip(show) {
   const box = document.getElementById('new-strip');
   if (!show) { box.style.display = 'none'; return; }
   const owned = getOwned();
   const yr = a => parseInt(a.year, 10) || 0;
   const list = ALBUMS.filter(a => catNum(a) && !compKind(a))
-    .sort((x, y) => (yr(y) - yr(x)) || (catNum(y) - catNum(x))).slice(0, 14);
-  box.innerHTML = `<h2 class="section-title">${esc(t('newTitle'))}</h2><div class="new-row">` + list.map(a =>
-    `<a class="new-item${owned[a.id] ? ' owned' : ''}" href="${albumPath(a)}" onclick="return cardOpen(event,'${esc(a.id)}')" title="${esc(a.artist + ' – ' + a.title)}">` +
-    `<div class="new-cover">${a.cover_url ? `<img src="${esc(thumbUrl(a.cover_url))}" loading="lazy" alt="">` : esc(a.catalog)}</div>` +
-    `<div class="nt">${esc(a.title)}</div><div class="na">${esc(a.artist)} · ${esc(a.year)}</div></a>`).join('') + `</div>`;
+    .sort((x, y) => (yr(y) - yr(x)) || (catNum(y) - catNum(x))).slice(0, 7);
+  const key = LANG + '|' + list.map(a => a.id + (owned[a.id] ? '*' : '')).join(',');
   box.style.display = '';
+  if (key === NEW_KEY) return;            // niente da cambiare: evita di ridisegnare (e far lampeggiare) le copertine
+  NEW_KEY = key;
+  const [hero, ...rest] = list;
+  if (!hero) { box.style.display = 'none'; return; }
+  const open = a => `href="${albumPath(a)}" onclick="return cardOpen(event,'${esc(a.id)}')"`;
+  box.innerHTML = `<h2 class="section-title">${esc(t('newTitle'))}</h2><div class="nv">` +
+    `<a class="nv-hero${owned[hero.id] ? ' owned' : ''}" ${open(hero)}>` +
+      `<div class="nv-cover">${hero.cover_url ? `<img src="${esc(coverSrc(hero.cover_url))}" alt="">` : ''}</div>` +
+      `<div class="nv-meta"><div class="nv-kicker">${esc(hero.catalog)} · ${esc(hero.year)}</div>` +
+      `<div class="nv-title">${esc(hero.title)}</div><div class="nv-artist">${esc(hero.artist)}</div>` +
+      `<div class="nv-intro" id="nv-intro"></div></div></a>` +
+    `<div class="nv-grid">` + rest.map(a =>
+      `<a class="nv-item${owned[a.id] ? ' owned' : ''}" ${open(a)} title="${esc(a.artist + ' – ' + a.title)}">` +
+      `<div class="nv-cover">${a.cover_url ? `<img src="${esc(thumbUrl(a.cover_url))}" loading="lazy" alt="">` : esc(a.catalog)}</div>` +
+      `<div class="nt">${esc(a.title)}</div><div class="na">${esc(a.artist)}</div></a>`).join('') +
+    `</div></div>`;
+  heroIntro(hero);
+}
+// due righe di presentazione per il disco in evidenza (dalla voce Wikipedia, se c'e')
+async function heroIntro(a) {
+  let w = WIKI_CACHE.get(a.id);
+  if (w === undefined) {
+    try { const r = await sbGet(`/rest/v1/albums?id=eq.${encodeURIComponent(a.id)}&select=wiki`); w = (r && r[0] && r[0].wiki) || null; }
+    catch (e) { w = null; }
+    WIKI_CACHE.set(a.id, w);
+  }
+  const el = document.getElementById('nv-intro');
+  if (!el || !w) return;
+  const lang = w[LANG] ? LANG : (w.en ? 'en' : Object.keys(w)[0]);
+  if (w[lang] && w[lang].text) { el.textContent = w[lang].text; el.lang = lang; }
 }
 
 // Indirizzo pubblico di un disco: /d/ecm-1064-65 (pagina con anteprima per social e motori di ricerca)
