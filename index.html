@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-04d -->
+<!-- build 2026-12-04e -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -1667,49 +1667,45 @@ document.addEventListener('error', e => {
   if (src.startsWith('/covers/') && !step) { el.dataset.fb = '1'; el.src = SB_PUB + src.slice(8); }
   else if (step === '1' && src.includes('/covers/thumbs/')) { el.dataset.fb = '2'; el.src = src.replace('/covers/thumbs/', '/covers/'); }
 }, true);
-let GRID_TOKEN = 0;
 
-function renderGrid() {
-  const owned    = getOwned();
-  const wishlist = getWishlist();
-  const grid = document.getElementById('album-grid');
-  const empty = document.getElementById('empty');
-
-  if (filtered.length === 0) {
-    grid.innerHTML = '';
-    empty.classList.add('show');
-    return;
-  }
-  empty.classList.remove('show');
-
-  const cards = filtered.map(a => {
-    const isOwned = owned[a.id];
-    const isWish  = wishlist[a.id];
-    const ind = isOwned ? '<span class="ind ind-owned"></span>'
-               : isWish ? '<span class="ind ind-wish"></span>' : '';
-    const cover = a.cover_url
-      ? `<img src="${thumbUrl(a.cover_url)}"${LOADED_COVERS.has(a.cover_url) ? ' class="loaded"' : ''} loading="lazy" decoding="async" alt="" data-full="${esc(a.cover_url)}" onload="LOADED_COVERS.add(this.dataset.full);this.classList.add('loaded')">`
-      : '';
-    const lv = albumLive(a);
-    const liveMark = lv.lead.length
-      ? `<span class="live-badge" title="${esc(liveTitle(lv.lead))}">♪ Live</span>`
-      : lv.all.length
-        ? `<span class="live-dot" title="${esc(t('liveDot'))}"></span>`
-        : '';
-    return `<div class="album-card${lv.lead.length ? ' live-lead' : ''}${isOwned ? ' owned' : ''}"${lv.lead.length ? ` title="${esc(liveTitle(lv.lead))}"` : ''}>
+// Griglia "a richiesta": disegna subito i primi dischi e aggiunge gli altri solo quando
+// l'utente scorre vicino al fondo (sul telefono costruire 1600 schede in una volta blocca tutto).
+let GRID_ITEMS = [], GRID_I = 0, GRID_SIG = '', GRID_OBS = null, GRID_CTX = null;
+const GRID_FIRST = 48, GRID_STEP = 96;
+function gridCtx() {
+  return {
+    owned: getOwned(), wishlist: getWishlist(),
+    wl: esc(t('wishlist')), qo: esc(t('quickOwned')), qz: esc(t('quickZoom')), ld: esc(t('liveDot'))
+  };
+}
+function cardHtml(a, c) {
+  const isOwned = c.owned[a.id];
+  const isWish  = c.wishlist[a.id];
+  const ind = isOwned ? '<span class="ind ind-owned"></span>'
+             : isWish ? '<span class="ind ind-wish"></span>' : '';
+  const cover = a.cover_url
+    ? `<img src="${thumbUrl(a.cover_url)}"${LOADED_COVERS.has(a.cover_url) ? ' class="loaded"' : ''} loading="lazy" decoding="async" alt="" data-full="${esc(a.cover_url)}" onload="LOADED_COVERS.add(this.dataset.full);this.classList.add('loaded')">`
+    : '';
+  const lv = albumLive(a);
+  const lt = lv.lead.length ? esc(liveTitle(lv.lead)) : '';
+  const liveMark = lv.lead.length
+    ? `<span class="live-badge" title="${lt}">♪ Live</span>`
+    : lv.all.length ? `<span class="live-dot" title="${c.ld}"></span>` : '';
+  const id = esc(a.id);
+  return `<div class="album-card${lv.lead.length ? ' live-lead' : ''}${isOwned ? ' owned' : ''}"${lt ? ` title="${lt}"` : ''}>
       <div class="album-cover">
         <div class="album-cover-bg"><span class="album-cover-num">${esc(a.catalog)}</span></div>
         ${cover}
         ${liveMark}
         <div class="card-actions">
-          <button class="${isWish ? 'on' : ''}" title="${esc(t('wishlist'))}" aria-label="${esc(t('wishlist'))}" onclick="quickToggle(event,'${esc(a.id)}','wish')">♡</button>
-          <button class="${isOwned ? 'on' : ''}" title="${esc(t('quickOwned'))}" aria-label="${esc(t('quickOwned'))}" onclick="quickToggle(event,'${esc(a.id)}','owned')">✓</button>
-          ${a.cover_url ? `<button title="${esc(t('quickZoom'))}" aria-label="${esc(t('quickZoom'))}" onclick="quickZoom(event,'${esc(a.id)}')">⤢</button>` : ''}
+          <button class="${isWish ? 'on' : ''}" title="${c.wl}" aria-label="${c.wl}" onclick="quickToggle(event,'${id}','wish')">♡</button>
+          <button class="${isOwned ? 'on' : ''}" title="${c.qo}" aria-label="${c.qo}" onclick="quickToggle(event,'${id}','owned')">✓</button>
+          ${a.cover_url ? `<button title="${c.qz}" aria-label="${c.qz}" onclick="quickZoom(event,'${id}')">⤢</button>` : ''}
         </div>
       </div>
       <div class="album-info">
         <div class="album-artist">${esc(a.artist)}</div>
-        <div class="album-title"><a class="card-link" href="${albumPath(a)}" onclick="return cardOpen(event,'${esc(a.id)}')">${esc(a.title)}</a></div>
+        <div class="album-title"><a class="card-link" href="${albumPath(a)}" onclick="return cardOpen(event,'${id}')">${esc(a.title)}</a></div>
         <div class="album-meta">
           ${ind}
           <span class="album-year">${esc(a.year)}</span>
@@ -1717,18 +1713,58 @@ function renderGrid() {
         </div>
       </div>
     </div>`;
+}
+function gridMore() {
+  const grid = document.getElementById('album-grid');
+  if (GRID_I >= GRID_ITEMS.length) return;
+  const end = Math.min(GRID_I + GRID_STEP, GRID_ITEMS.length);
+  let html = '';
+  for (let i = GRID_I; i < end; i++) html += cardHtml(GRID_ITEMS[i], GRID_CTX);
+  grid.insertAdjacentHTML('beforeend', html);
+  GRID_I = end;
+  // se il segnaposto e' ancora visibile (schermo alto), continua al prossimo fotogramma
+  requestAnimationFrame(() => {
+    const s = document.getElementById('grid-more');
+    if (s && GRID_I < GRID_ITEMS.length && s.getBoundingClientRect().top < innerHeight + 1200) gridMore();
   });
-  // prima i dischi visibili, il resto a blocchi senza bloccare lo schermo
-  const FIRST = 36, STEP = 200, tok = ++GRID_TOKEN;
-  grid.innerHTML = cards.slice(0, FIRST).join('');
-  let i = FIRST;
-  const more = () => {
-    if (tok !== GRID_TOKEN || i >= cards.length) return;
-    grid.insertAdjacentHTML('beforeend', cards.slice(i, i + STEP).join(''));
-    i += STEP;
-    setTimeout(more, 0);
-  };
-  if (i < cards.length) setTimeout(more, 30);
+}
+function renderGrid() {
+  const grid = document.getElementById('album-grid');
+  const empty = document.getElementById('empty');
+  let sentinel = document.getElementById('grid-more');
+  if (!sentinel) {
+    sentinel = document.createElement('div');
+    sentinel.id = 'grid-more';
+    sentinel.setAttribute('aria-hidden', 'true');
+    sentinel.style.height = '1px';
+    grid.after(sentinel);
+    if ('IntersectionObserver' in window) {
+      GRID_OBS = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) gridMore(); }, { rootMargin: '1200px 0px' });
+      GRID_OBS.observe(sentinel);
+    }
+  }
+  if (filtered.length === 0) {
+    grid.innerHTML = ''; GRID_ITEMS = []; GRID_I = 0; GRID_SIG = '';
+    empty.classList.add('show');
+    return;
+  }
+  empty.classList.remove('show');
+  // stesso elenco di prima (es. dopo aver segnato un disco): ridisegna lo stesso numero di schede,
+  // cosi' la pagina non torna in cima
+  const sig = filtered.length + '|' + filtered[0].id + '|' + filtered[filtered.length - 1].id;
+  const keep = sig === GRID_SIG ? GRID_I : 0;
+  GRID_SIG = sig;
+  GRID_ITEMS = filtered;
+  GRID_CTX = gridCtx();
+  const n = Math.min(filtered.length, Math.max(GRID_FIRST, keep));
+  let html = '';
+  for (let i = 0; i < n; i++) html += cardHtml(filtered[i], GRID_CTX);
+  grid.innerHTML = html;
+  GRID_I = n;
+  if (!GRID_OBS) { while (GRID_I < GRID_ITEMS.length) gridMore(); }   // browser senza IntersectionObserver
+  else requestAnimationFrame(() => {
+    if (sentinel.getBoundingClientRect().top < innerHeight + 1200) gridMore();
+  });
 }
 
 function esc(s) {
@@ -1818,9 +1854,11 @@ function setView(view, series) {
   applyFilters();
 }
 
+let SEARCH_TIMER = null;
 function onSearch(val) {
   currentSearch = val;
-  applyFilters();
+  clearTimeout(SEARCH_TIMER);
+  SEARCH_TIMER = setTimeout(applyFilters, 160);   // aspetta che si smetta di digitare
 }
 
 function onSort(val) {
