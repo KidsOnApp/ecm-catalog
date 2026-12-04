@@ -8,7 +8,7 @@ export const SB_URL = 'https://clkrsdddcrwbajlcieug.supabase.co';
 export const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsa3JzZGRkY3J3YmFqbGNpZXVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0Nzk4MDMsImV4cCI6MjEwODA1NTgwM30.tca-MEzvmLIbspN_6S7KvuEBUv_CdfXxSgKfDG6_x0E';
 
 // Stessi codici di affiliazione di index.html (AFF): tenerli allineati.
-export const AFF = { ebay: '', amazon: '', cdandlp: '', juno: '' };
+export const AFF = { ebay: '', amazon: 'tag=discpaja-21', cdandlp: '', juno: '' };
 
 export function slugify(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
