@@ -1,0 +1,42 @@
+name: Set Covers
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: 'Copertine: CATALOGO=fonte:id separati da punto e virgola'
+        type: string
+        required: true
+      apply:
+        description: 'Applica (se spento: solo simulazione)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SPEC:                 ${{ inputs.spec }}
+      SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Imposta le copertine
+        run: |
+          if [ "${{ inputs.apply }}" = "true" ]; then python set_covers.py --spec "$SPEC" --apply; else python set_covers.py --spec "$SPEC"; fi
+      - name: Copia nel sito
+        if: ${{ inputs.apply }}
+        run: |
+          python mirror_covers.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add covers
+          if git diff --cached --quiet; then echo "Nessuna copertina nuova"; else git commit -m "Copertine corrette" && git push; fi
