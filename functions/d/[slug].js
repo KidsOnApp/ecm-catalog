@@ -5,19 +5,19 @@ import { sbGet, albumIndex, slugify, esc, buyLinks, SITE, AFF } from '../_shared
 
 const L = {
   en: { open: 'Open in the catalog', where: 'Where to find it', used: 'used', new: 'new', musicians: 'Musicians',
-        more: 'More by', aff: 'Affiliate links: if you buy, Nordicgrund may earn a small commission at no cost to you.',
+        more: 'More by', aff: 'Affiliate links: if you buy, Nordicgrund may earn a small commission at no cost to you. As an Amazon Associate I earn from qualifying purchases.',
         indep: 'Independent fan catalog, not affiliated with ECM Records.', notFound: 'Album not found', about: 'About this album', wiki: 'Text from Wikipedia, licensed', back: 'Go to the catalog' },
   it: { open: 'Apri nel catalogo', where: 'Dove trovarlo', used: 'usato', new: 'nuovo', musicians: 'Musicisti',
-        more: 'Altri dischi di', aff: 'Link affiliati: se acquisti, Nordicgrund può ricevere una piccola commissione, senza costi per te.',
+        more: 'Altri dischi di', aff: 'Link affiliati: se acquisti, Nordicgrund può ricevere una piccola commissione, senza costi per te. In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.',
         indep: 'Catalogo indipendente di un appassionato, non affiliato a ECM Records.', notFound: 'Disco non trovato', about: 'Il disco', wiki: 'Testo da Wikipedia, licenza', back: 'Vai al catalogo' },
   fr: { open: 'Ouvrir dans le catalogue', where: 'Où le trouver', used: 'occasion', new: 'neuf', musicians: 'Musiciens',
-        more: 'Autres albums de', aff: 'Liens affiliés : si vous achetez, Nordicgrund peut recevoir une petite commission, sans frais pour vous.',
+        more: 'Autres albums de', aff: 'Liens affiliés : si vous achetez, Nordicgrund peut recevoir une petite commission, sans frais pour vous. En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.',
         indep: 'Catalogue indépendant de passionné, non affilié à ECM Records.', notFound: 'Album introuvable', about: 'L’album', wiki: 'Texte issu de Wikipédia, licence', back: 'Aller au catalogue' },
   de: { open: 'Im Katalog öffnen', where: 'Wo erhältlich', used: 'gebraucht', new: 'neu', musicians: 'Musiker',
-        more: 'Weitere Alben von', aff: 'Affiliate-Links: Wenn Sie kaufen, erhält Nordicgrund eventuell eine kleine Provision, ohne Kosten für Sie.',
+        more: 'Weitere Alben von', aff: 'Affiliate-Links: Wenn Sie kaufen, erhält Nordicgrund eventuell eine kleine Provision, ohne Kosten für Sie. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen.',
         indep: 'Unabhängiger Fan-Katalog, nicht mit ECM Records verbunden.', notFound: 'Album nicht gefunden', about: 'Über das Album', wiki: 'Text aus Wikipedia, Lizenz', back: 'Zum Katalog' },
   es: { open: 'Abrir en el catálogo', where: 'Dónde encontrarlo', used: 'usado', new: 'nuevo', musicians: 'Músicos',
-        more: 'Más discos de', aff: 'Enlaces de afiliado: si compras, Nordicgrund puede recibir una pequeña comisión, sin coste para ti.',
+        more: 'Más discos de', aff: 'Enlaces de afiliado: si compras, Nordicgrund puede recibir una pequeña comisión, sin coste para ti. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.',
         indep: 'Catálogo independiente de un aficionado, no afiliado a ECM Records.', notFound: 'Disco no encontrado', about: 'Sobre el disco', wiki: 'Texto de Wikipedia, licencia', back: 'Ir al catálogo' }
 };
 function pickLang(req) {
