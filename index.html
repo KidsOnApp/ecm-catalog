@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-04 -->
+<!-- build 2026-12-04b -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -1947,7 +1947,10 @@ function buyMenu(ev, id) {
   }
   const anyAff = Object.values(AFF).some(Boolean);
   pop.setAttribute('aria-label', t('buy'));
-  pop.innerHTML = buyLinks(a).map(l =>
+  // nella vetrina (uscite recenti) prima i negozi del nuovo, con Amazon in cima
+  const ORDER = ['Amazon', 'Juno', 'eBay', 'CDandLP', 'Discogs'];
+  const links = buyLinks(a).sort((x, y) => ORDER.indexOf(x.name) - ORDER.indexOf(y.name));
+  pop.innerHTML = links.map(l =>
     `<a href="${esc(l.url)}" target="_blank" rel="sponsored noopener" onclick="closeBuy()">${esc(l.name)}${l.kind ? `<small>${esc(t(l.kind))}</small>` : ''}</a>`).join('') +
     (anyAff ? `<div class="bp-note">${esc(t('buyNote'))}</div>` : '');
   pop.hidden = false;
