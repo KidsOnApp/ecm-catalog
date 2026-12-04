@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-02e -->
+<!-- build 2026-12-04 -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -224,6 +224,19 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 #new-strip .section-title{margin:0 0 12px}
 .nv{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;row-gap:14px}
 .nv-hc{grid-row:1 / 3;display:block}
+.nv-cw{position:relative}
+.nv-cover{display:block}
+.nv-buy{position:absolute;right:8px;bottom:8px;z-index:2;padding:5px 11px;border-radius:14px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(10,10,10,.75);color:#fff;font-size:11px;letter-spacing:.03em;cursor:pointer;opacity:0;transition:opacity .15s;min-height:24px}
+.nv-cw:hover .nv-buy,.nv-buy:focus-visible,.nv-buy[aria-expanded="true"]{opacity:1}
+.nv-buy:hover{background:var(--accent2);border-color:var(--accent2)}
+@media (hover:none){.nv-buy{opacity:.92}}
+#buy-pop{position:fixed;z-index:400;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:6px;min-width:200px;max-width:260px;
+  box-shadow:0 12px 32px rgba(0,0,0,.65)}
+#buy-pop a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:5px;color:var(--text);text-decoration:none;font-size:13px}
+#buy-pop a:hover,#buy-pop a:focus-visible{background:var(--bg4)}
+#buy-pop a small{color:var(--text3)}
+#buy-pop .bp-note{font-size:10.5px;line-height:1.4;color:var(--text3);padding:6px 10px 4px;border-top:1px solid var(--border);margin-top:4px}
 .nv-hc .nv-cover{width:clamp(220px,24vw,360px);aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--bg3);
   box-shadow:0 12px 34px rgba(0,0,0,.6)}
 .nv-hc img,.nv-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
@@ -235,7 +248,8 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
 .nv-artist{font-size:15px;color:var(--text2)}
 .nv-intro{font-size:13px;line-height:1.55;color:var(--text2);margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nv-grid{grid-column:2;align-self:end;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.nv-item{color:inherit;text-decoration:none;min-width:0;display:block}
+.nv-item{min-width:0;display:block}
+.nv-txt{display:block;color:inherit;text-decoration:none}
 .nv-item .nv-cover{aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--bg3);display:flex;align-items:center;justify-content:center;
   color:var(--text3);font-size:11px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .nv-item .nt{font-size:12px;color:var(--text);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -571,7 +585,7 @@ const I18N = {
     search:'Search artist, title, catalog…', decade:'Decade', sortCat:'Catalog', sortYear:'Year', sortArtist:'Artist', sortTitle:'Title', sortNext:'Next concert',
     noResults:'No results', tryOther:'Try different search terms', purchaseDate:'Purchase date',
     upcoming:'Upcoming concerts', sourceNote:'Dates from the {link} calendar. Always check the organizer\'s website.',
-    related:'Related albums', buyTitle:'Where to find it', buyNote:'Affiliate links: if you buy, Nordicgrund may earn a small commission at no cost to you.', newTitle:'New releases', buyUsed:'used', buyNew:'new', musicians:'Musicians', noCredits:'Credits not available', extLinks:'External links',
+    related:'Related albums', buyTitle:'Where to find it', buyNote:'Affiliate links: if you buy, Nordicgrund may earn a small commission at no cost to you. As an Amazon Associate I earn from qualifying purchases.', buy:'Buy', newTitle:'New releases', buyUsed:'used', buyNew:'new', musicians:'Musicians', noCredits:'Credits not available', extLinks:'External links',
     btnOwned:'✓ Owned', btnAdd:'+ Add', btnWishOn:'♡ On wishlist', quickOwned:'My collection', quickZoom:'Enlarge',
     tribute:'tribute', withNames:'with {names}', moreOne:'Show the other concert', moreN:'Show the other {n} concerts',
     liveDot:'A musician on this record is performing live',
@@ -590,7 +604,7 @@ const I18N = {
     search:'Cerca artista, titolo, catalogo…', decade:'Decade', sortCat:'Catalogo', sortYear:'Anno', sortArtist:'Artista', sortTitle:'Titolo', sortNext:'Prossimo concerto',
     noResults:'Nessun risultato', tryOther:'Prova con altri termini di ricerca', purchaseDate:'Data di acquisto',
     upcoming:'Prossimi concerti', sourceNote:'Date dal calendario di {link}. Verifica sempre sul sito dell\'organizzatore.',
-    related:'Album collegati', buyTitle:'Dove trovarlo', buyNote:'Link affiliati: se acquisti, Nordicgrund può ricevere una piccola commissione, senza costi per te.', newTitle:'Nuove uscite', buyUsed:'usato', buyNew:'nuovo', musicians:'Musicisti', noCredits:'Crediti non disponibili', extLinks:'Link esterni',
+    related:'Album collegati', buyTitle:'Dove trovarlo', buyNote:'Link affiliati: se acquisti, Nordicgrund può ricevere una piccola commissione, senza costi per te. In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.', buy:'Acquista', newTitle:'Nuove uscite', buyUsed:'usato', buyNew:'nuovo', musicians:'Musicisti', noCredits:'Crediti non disponibili', extLinks:'Link esterni',
     btnOwned:'✓ Posseduto', btnAdd:'+ Aggiungi', btnWishOn:'♡ In wishlist', quickOwned:'La mia collezione', quickZoom:'Ingrandisci',
     tribute:'omaggio', withNames:'con {names}', moreOne:'Mostra l\'altro concerto', moreN:'Mostra gli altri {n} concerti',
     liveDot:'Un musicista di questo disco è in concerto',
@@ -609,7 +623,7 @@ const I18N = {
     search:'Rechercher artiste, titre, catalogue…', decade:'Décennie', sortCat:'Catalogue', sortYear:'Année', sortArtist:'Artiste', sortTitle:'Titre', sortNext:'Prochain concert',
     noResults:'Aucun résultat', tryOther:'Essayez d\'autres termes de recherche', purchaseDate:'Date d\'achat',
     upcoming:'Prochains concerts', sourceNote:'Dates issues du calendrier de {link}. Vérifiez toujours sur le site de l\'organisateur.',
-    related:'Albums liés', buyTitle:'Où le trouver', buyNote:'Liens affiliés : si vous achetez, Nordicgrund peut recevoir une petite commission, sans frais pour vous.', newTitle:'Nouveautés', buyUsed:'occasion', buyNew:'neuf', musicians:'Musiciens', noCredits:'Crédits non disponibles', extLinks:'Liens externes',
+    related:'Albums liés', buyTitle:'Où le trouver', buyNote:'Liens affiliés : si vous achetez, Nordicgrund peut recevoir une petite commission, sans frais pour vous. En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.', buy:'Acheter', newTitle:'Nouveautés', buyUsed:'occasion', buyNew:'neuf', musicians:'Musiciens', noCredits:'Crédits non disponibles', extLinks:'Liens externes',
     btnOwned:'✓ Possédé', btnAdd:'+ Ajouter', btnWishOn:'♡ Dans la liste', quickOwned:'Ma collection', quickZoom:'Agrandir',
     tribute:'hommage', withNames:'avec {names}', moreOne:'Afficher l\'autre concert', moreN:'Afficher les {n} autres concerts',
     liveDot:'Un musicien de ce disque est en concert',
@@ -628,7 +642,7 @@ const I18N = {
     search:'Künstler, Titel, Katalog suchen…', decade:'Jahrzehnt', sortCat:'Katalog', sortYear:'Jahr', sortArtist:'Künstler', sortTitle:'Titel', sortNext:'Nächstes Konzert',
     noResults:'Keine Ergebnisse', tryOther:'Versuchen Sie andere Suchbegriffe', purchaseDate:'Kaufdatum',
     upcoming:'Kommende Konzerte', sourceNote:'Termine aus dem Kalender von {link}. Bitte immer auf der Website des Veranstalters prüfen.',
-    related:'Verwandte Alben', buyTitle:'Wo erhältlich', buyNote:'Affiliate-Links: Wenn Sie kaufen, erhält Nordicgrund eventuell eine kleine Provision, ohne Kosten für Sie.', newTitle:'Neuerscheinungen', buyUsed:'gebraucht', buyNew:'neu', musicians:'Musiker', noCredits:'Credits nicht verfügbar', extLinks:'Externe Links',
+    related:'Verwandte Alben', buyTitle:'Wo erhältlich', buyNote:'Affiliate-Links: Wenn Sie kaufen, erhält Nordicgrund eventuell eine kleine Provision, ohne Kosten für Sie. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen.', buy:'Kaufen', newTitle:'Neuerscheinungen', buyUsed:'gebraucht', buyNew:'neu', musicians:'Musiker', noCredits:'Credits nicht verfügbar', extLinks:'Externe Links',
     btnOwned:'✓ Im Besitz', btnAdd:'+ Hinzufügen', btnWishOn:'♡ Auf der Wunschliste', quickOwned:'Meine Sammlung', quickZoom:'Vergrößern',
     tribute:'Hommage', withNames:'mit {names}', moreOne:'Das andere Konzert anzeigen', moreN:'Die anderen {n} Konzerte anzeigen',
     liveDot:'Ein Musiker dieser Platte spielt live',
@@ -647,7 +661,7 @@ const I18N = {
     search:'Buscar artista, título, catálogo…', decade:'Década', sortCat:'Catálogo', sortYear:'Año', sortArtist:'Artista', sortTitle:'Título', sortNext:'Próximo concierto',
     noResults:'Sin resultados', tryOther:'Prueba con otros términos de búsqueda', purchaseDate:'Fecha de compra',
     upcoming:'Próximos conciertos', sourceNote:'Fechas del calendario de {link}. Comprueba siempre en la web del organizador.',
-    related:'Álbumes relacionados', buyTitle:'Dónde encontrarlo', buyNote:'Enlaces de afiliado: si compras, Nordicgrund puede recibir una pequeña comisión, sin coste para ti.', newTitle:'Novedades', buyUsed:'usado', buyNew:'nuevo', musicians:'Músicos', noCredits:'Créditos no disponibles', extLinks:'Enlaces externos',
+    related:'Álbumes relacionados', buyTitle:'Dónde encontrarlo', buyNote:'Enlaces de afiliado: si compras, Nordicgrund puede recibir una pequeña comisión, sin coste para ti. Como Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.', buy:'Comprar', newTitle:'Novedades', buyUsed:'usado', buyNew:'nuevo', musicians:'Músicos', noCredits:'Créditos no disponibles', extLinks:'Enlaces externos',
     btnOwned:'✓ En mi colección', btnAdd:'+ Añadir', btnWishOn:'♡ En la lista', quickOwned:'Mi colección', quickZoom:'Ampliar',
     tribute:'homenaje', withNames:'con {names}', moreOne:'Mostrar el otro concierto', moreN:'Mostrar los otros {n} conciertos',
     liveDot:'Un músico de este disco actúa en directo',
@@ -1838,7 +1852,7 @@ function renderArtistConcerts(showAll) {
 //  copiata dal generatore di link del programma (senza "?" o "&" iniziale).
 const AFF = {
   ebay:    '',   // es. 'mkcid=1&mkrid=...&campid=...&toolid=10001&mkevt=1' (eBay Partner Network)
-  amazon:  '',   // es. 'tag=nordicgrund-21' (Amazon.it)
+  amazon:  'tag=discpaja-21',   // Amazon.it (ID di tracciamento)
   cdandlp: '',   // parametro indicato da CDandLP
   juno:    ''    // parametro indicato da Juno Records
 };
@@ -1905,6 +1919,50 @@ function renderBuy(a) {
 // ═══════════════════════════════════════════════════════════
 function catNum(a) { const m = /^ECM\s*(\d{4})/i.exec(a.catalog || ''); return m ? parseInt(m[1], 10) : 0; }
 let NEW_KEY = '';
+// ── pulsante "Acquista" sulle copertine della vetrina, con il menu dei negozi ──
+function buyBtn(a) {
+  return `<button class="nv-buy" type="button" aria-haspopup="true" aria-expanded="false" ` +
+    `aria-label="${esc(t('buy') + ': ' + a.artist + ' – ' + a.title)}" onclick="buyMenu(event,'${esc(a.id)}')">${esc(t('buy'))}</button>`;
+}
+let BUY_BTN = null;
+function closeBuy(focusBack) {
+  const pop = document.getElementById('buy-pop');
+  if (pop) pop.hidden = true;
+  if (BUY_BTN) { BUY_BTN.setAttribute('aria-expanded', 'false'); if (focusBack) BUY_BTN.focus(); }
+  BUY_BTN = null;
+}
+function buyMenu(ev, id) {
+  ev.preventDefault(); ev.stopPropagation();
+  const btn = ev.currentTarget;
+  if (BUY_BTN === btn) { closeBuy(); return; }
+  closeBuy();
+  const a = ALBUMS.find(x => x.id === id);
+  if (!a) return;
+  let pop = document.getElementById('buy-pop');
+  if (!pop) {
+    pop = document.createElement('div');
+    pop.id = 'buy-pop';
+    pop.addEventListener('click', e => e.stopPropagation());
+    document.body.appendChild(pop);
+  }
+  const anyAff = Object.values(AFF).some(Boolean);
+  pop.setAttribute('aria-label', t('buy'));
+  pop.innerHTML = buyLinks(a).map(l =>
+    `<a href="${esc(l.url)}" target="_blank" rel="sponsored noopener" onclick="closeBuy()">${esc(l.name)}${l.kind ? `<small>${esc(t(l.kind))}</small>` : ''}</a>`).join('') +
+    (anyAff ? `<div class="bp-note">${esc(t('buyNote'))}</div>` : '');
+  pop.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+  pop.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  btn.setAttribute('aria-expanded', 'true');
+  BUY_BTN = btn;
+  const first = pop.querySelector('a');
+  if (first) first.focus({ preventScroll: true });
+}
+document.addEventListener('click', () => { if (BUY_BTN) closeBuy(); });
+document.addEventListener('scroll', () => { if (BUY_BTN) closeBuy(); }, true);
+window.addEventListener('resize', () => { if (BUY_BTN) closeBuy(); });
 function renderNewStrip(show) {
   const box = document.getElementById('new-strip');
   if (!show) { box.style.display = 'none'; return; }
@@ -1920,15 +1978,17 @@ function renderNewStrip(show) {
   if (!hero) { box.style.display = 'none'; return; }
   const open = a => `href="${albumPath(a)}" onclick="return cardOpen(event,'${esc(a.id)}')"`;
   box.innerHTML = `<h2 class="section-title">${esc(t('newTitle'))}</h2><div class="nv">` +
-    `<a class="nv-hc${owned[hero.id] ? ' owned' : ''}" ${open(hero)} tabindex="-1" aria-hidden="true">` +
-      `<div class="nv-cover">${hero.cover_url ? `<img src="${esc(coverSrc(hero.cover_url))}" alt="">` : ''}</div></a>` +
+    `<div class="nv-hc${owned[hero.id] ? ' owned' : ''}"><div class="nv-cw">` +
+      `<a class="nv-cover" ${open(hero)} tabindex="-1" aria-hidden="true">${hero.cover_url ? `<img src="${esc(coverSrc(hero.cover_url))}" alt="">` : ''}</a>` +
+      buyBtn(hero) + `</div></div>` +
     `<a class="nv-meta" ${open(hero)}><div class="nv-kicker">${esc(hero.catalog)} · ${esc(hero.year)}</div>` +
       `<div class="nv-title">${esc(hero.title)}</div><div class="nv-artist">${esc(hero.artist)}</div>` +
       `<div class="nv-intro" id="nv-intro">${esc(hero.musicians || '')}</div></a>` +
     `<div class="nv-grid">` + rest.map(a =>
-      `<a class="nv-item${owned[a.id] ? ' owned' : ''}" ${open(a)} title="${esc(a.artist + ' – ' + a.title)}">` +
-      `<div class="nv-cover">${a.cover_url ? `<img src="${esc(thumbUrl(a.cover_url))}" loading="lazy" alt="">` : esc(a.catalog)}</div>` +
-      `<div class="nt">${esc(a.title)}</div><div class="na">${esc(a.artist)}</div></a>`).join('') +
+      `<div class="nv-item${owned[a.id] ? ' owned' : ''}"><div class="nv-cw">` +
+      `<a class="nv-cover" ${open(a)} tabindex="-1" aria-hidden="true">${a.cover_url ? `<img src="${esc(thumbUrl(a.cover_url))}" loading="lazy" alt="">` : esc(a.catalog)}</a>` +
+      buyBtn(a) + `</div>` +
+      `<a class="nv-txt" ${open(a)} title="${esc(a.artist + ' – ' + a.title)}"><div class="nt">${esc(a.title)}</div><div class="na">${esc(a.artist)}</div></a></div>`).join('') +
     `</div></div>`;
   heroIntro(hero);
 }
@@ -2225,6 +2285,7 @@ document.getElementById('detail-cover').addEventListener('click', openLightbox);
 
 // keyboard
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && BUY_BTN) { closeBuy(true); return; }
   if (e.key === 'Escape' && document.getElementById('lightbox').classList.contains('open')) { closeLightbox(); return; }
   if (e.key === 'Escape') closeDetailDirect();
   if (e.key === '/' && document.activeElement !== document.getElementById('search')) {
