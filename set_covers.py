@@ -52,10 +52,13 @@ def image_url(src):
     kind, _, ref = src.partition(':')
     kind, ref = kind.strip().lower(), ref.strip()
     if kind == 'itunes':
-        d = http(f'https://itunes.apple.com/lookup?id={urllib.parse.quote(ref)}&entity=album')
-        for r in (d or {}).get('results') or []:
-            if r.get('artworkUrl100'):
-                return r['artworkUrl100'].replace('100x100bb', '1200x1200bb'), f"{r.get('artistName')} - {r.get('collectionName')} | {r.get('copyright')}"
+        # alcuni album esistono solo in certi negozi nazionali: prova piu' paesi
+        for country in ('', 'it', 'de', 'gb', 'fr'):
+            extra = f'&country={country}' if country else ''
+            d = http(f'https://itunes.apple.com/lookup?id={urllib.parse.quote(ref)}&entity=album{extra}')
+            for r in (d or {}).get('results') or []:
+                if r.get('artworkUrl100'):
+                    return r['artworkUrl100'].replace('100x100bb', '1200x1200bb'), f"{r.get('artistName')} - {r.get('collectionName')} | {r.get('copyright')}"
         return None, None
     if kind == 'caa':
         return f'https://coverartarchive.org/release/{ref}/front-1200', 'Cover Art Archive'
