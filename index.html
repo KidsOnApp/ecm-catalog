@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<!-- build 2026-12-04e -->
+<!-- build 2026-12-07 -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="dark">
-<style>html,body{background:#0a0a0a}</style>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search).get('theme'), th = null;
+  try { if (q) localStorage.setItem('ng_theme', q); th = localStorage.getItem('ng_theme'); } catch (e) { th = q; }
+  if (th === 'paper' || th === 'graphite') document.documentElement.setAttribute('data-theme', th);
+})();
+</script>
+<style>html,body{background:#0a0a0a}html[data-theme=paper],html[data-theme=paper] body{background:#f3f1ec}html[data-theme=graphite],html[data-theme=graphite] body{background:#1b1c1f}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -218,6 +225,75 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
   text-decoration:none;font-size:12px;background:var(--bg3)}
 .buy-links a:hover{border-color:var(--accent);color:var(--accent)}
 .buy-links a small{color:var(--text3);margin-left:4px}
+#cat-head{display:none}
+.nv-sub{display:none}
+/* ══ TEMI (prova: ?theme=paper  ?theme=graphite  ?theme=classic) ══ */
+/* testo piu' grande e divisione chiara fra vetrina e catalogo, in comune ai due temi */
+html[data-theme] body{font-size:15px}
+html[data-theme] .nav-btn{font-size:14px;padding:8px 16px}
+html[data-theme] .nav-section{font-size:11.5px}
+html[data-theme] .nav-count{font-size:12px}
+html[data-theme] #sidebar-header h1{font-size:17px}
+html[data-theme] #sidebar-header p{font-size:11px}
+html[data-theme] #db-stats{font-size:12px}
+html[data-theme] #account{font-size:12.5px}
+html[data-theme] #account input{font-size:14px;padding:7px 8px}
+html[data-theme] #account button{font-size:12.5px;padding:5px 10px}
+html[data-theme] #search{font-size:15px;padding:9px 12px}
+html[data-theme] .filter-btn,html[data-theme] #sort-select{font-size:13px}
+html[data-theme] #results-info{font-size:13px}
+html[data-theme] #album-grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:16px}
+html[data-theme] .album-info{padding:10px 12px 12px}
+html[data-theme] .album-artist{font-size:12.5px;margin-bottom:3px}
+html[data-theme] .album-title{font-size:14.5px;line-height:1.3}
+html[data-theme] .album-year,html[data-theme] .album-cat{font-size:12px}
+html[data-theme] .section-title{font-size:12.5px}
+html[data-theme] #detail-title{font-size:24px}
+html[data-theme] #detail-artist{font-size:16px}
+html[data-theme] #detail-year,html[data-theme] #detail-musicians{font-size:14px}
+html[data-theme] .intro-text{font-size:14.5px}
+html[data-theme] .buy-links a{font-size:14px}
+html[data-theme] .related-artist{font-size:12px}
+html[data-theme] .related-title{font-size:13px}
+html[data-theme] #new-strip{padding:22px 24px 26px;margin-bottom:34px}
+html[data-theme] #new-strip .section-title{font-size:20px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--text);margin-bottom:16px}
+html[data-theme] .nv-sub{display:inline;font-size:13px;font-weight:400;color:var(--text3);margin-left:12px}
+html[data-theme] .nv-kicker{font-size:12.5px}
+html[data-theme] .nv-title{font-size:30px}
+html[data-theme] .nv-artist{font-size:17px}
+html[data-theme] .nv-intro{font-size:14.5px}
+html[data-theme] .nv-item .nt{font-size:14px}
+html[data-theme] .nv-item .na{font-size:12.5px}
+html[data-theme] .nv-buy{opacity:1;font-size:12px;padding:6px 12px}
+html[data-theme] #cat-head{display:flex;align-items:baseline;gap:12px;font-size:20px;font-weight:600;color:var(--text);
+  margin:0 0 16px;padding-top:18px;border-top:2px solid var(--border2)}
+html[data-theme] #cat-head small{font-size:13px;font-weight:400;color:var(--text3)}
+html[data-theme] #new-strip[style*="none"] + #cat-head{display:none}
+@media (max-width:720px){
+  html[data-theme] #album-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  html[data-theme] .album-title{font-size:14px}
+  html[data-theme] #new-strip{padding:16px 14px 18px}
+  html[data-theme] .nv-sub{display:block;margin:4px 0 0}
+  html[data-theme] .nv-title{font-size:21px}
+}
+/* Tema "Carta": chiaro, colori della carta ECM */
+html[data-theme=paper]{--bg:#f3f1ec;--bg2:#ffffff;--bg3:#e9e5dd;--bg4:#dfdad0;--border:#ddd7cc;--border2:#c9c2b4;
+  --text:#1c1b19;--text2:#45423d;--text3:#6a665e;--accent:#1d5eaa;--accent2:#174f91;--gold:#8a6a1c;--live:#1b7f57;color-scheme:light}
+html[data-theme=paper] #new-strip{background:#e6e1d6;border-color:#d6cfc1}
+html[data-theme=paper] .album-card{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+html[data-theme=paper] .album-card.owned{background:#e4edf8;border-color:rgba(29,94,170,.55)}
+html[data-theme=paper] .album-card.owned .album-info{background:none}
+html[data-theme=paper] .album-cover-num{color:rgba(0,0,0,.3)}
+html[data-theme=paper] .nv-hc .nv-cover{box-shadow:0 10px 26px rgba(0,0,0,.22)}
+html[data-theme=paper] .nv-item .nv-cover{box-shadow:0 4px 12px rgba(0,0,0,.15)}
+html[data-theme=paper] #detail-overlay{background:rgba(30,28,24,.55)}
+html[data-theme=paper] .live-badge{background:rgba(255,255,255,.9)}
+/* Tema "Grafite": scuro ma morbido, vetrina su fascia blu notte */
+html[data-theme=graphite]{--bg:#1b1c1f;--bg2:#25272b;--bg3:#2e3136;--bg4:#373a40;--border:#3a3e45;--border2:#4a4f57;
+  --text:#f2f2f2;--text2:#d2d2d2;--text3:#adadad;--accent:#6aaeff;--accent2:#2f7ad8}
+html[data-theme=graphite] #new-strip{background:linear-gradient(180deg,#1f2a3a,#1a2230);border-color:#2f3d52}
+html[data-theme=graphite] .album-card.owned{background:#1d3150}
+
 /* ── VETRINA NUOVE USCITE ── */
 #new-strip{margin-bottom:22px;padding:18px;border:1px solid var(--border);border-radius:8px;
   background:linear-gradient(180deg,#141414,#0e0e0e)}
@@ -509,6 +585,7 @@ body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helveti
   <div id="content">
     <div id="acc-banner" hidden><span data-i18n="bannerText"></span><button class="nudge-btn primary" onclick="openAccount()" data-i18n="signInShort">Sign in</button></div>
     <div id="new-strip" style="display:none"></div>
+    <h2 id="cat-head"><span data-i18n="catTitle">Catalog</span> <small id="cat-n"></small></h2>
     <div id="album-grid"></div>
     <div id="empty"><h2 data-i18n="noResults">Nessun risultato</h2><p data-i18n="tryOther">Prova con altri termini di ricerca</p></div>
   </div>
@@ -600,7 +677,7 @@ const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsIn
 // ═══════════════════════════════════════════════════════════
 const I18N = {
   en: {
-    titleTag:'Nordicgrund · discography catalog', signInShort:'Sign in', nudgeText:'Saved on this device only. Create an account so you don\'t lose your collection and can see it on your phone and computer.', nudgeLater:'Later', bannerText:'Your collection is stored only in this browser. Sign in to keep it safe and in sync across your devices.', introTitle:'About this album', introMore:'Show more', introLess:'Show less', introFrom:'Text from {link}, licensed CC BY-SA 4.0.', sortBy:'Sort by', share:'Share', linkCopied:'Link copied', close:'Close', loading:'Loading catalog…', loadingN:'Loading… {n} albums', loadError:'Loading error: ',
+    titleTag:'Nordicgrund · discography catalog', catTitle:'Full catalog', newSub:'The latest ECM releases', catN:'albums', signInShort:'Sign in', nudgeText:'Saved on this device only. Create an account so you don\'t lose your collection and can see it on your phone and computer.', nudgeLater:'Later', bannerText:'Your collection is stored only in this browser. Sign in to keep it safe and in sync across your devices.', introTitle:'About this album', introMore:'Show more', introLess:'Show less', introFrom:'Text from {link}, licensed CC BY-SA 4.0.', sortBy:'Sort by', share:'Share', linkCopied:'Link copied', close:'Close', loading:'Loading catalog…', loadingN:'Loading… {n} albums', loadError:'Loading error: ',
     personal:'Personal catalog', secCatalog:'Catalog', all:'All', owned:'My records', wishlist:'Wishlist',
     secSeries:'Series', secConcerts:'Concerts', artistsLive:'Artists on tour',
     search:'Search artist, title, catalog…', decade:'Decade', sortCat:'Catalog', sortYear:'Year', sortArtist:'Artist', sortTitle:'Title', sortNext:'Next concert',
@@ -619,7 +696,7 @@ const I18N = {
     bioFrom:'Biography from {link}, licensed CC BY-SA.', photoCredit:'Photo: {credit}, {license}, via {link}.', bioToggle:'Click the text to expand or collapse'
   },
   it: {
-    titleTag:'Nordicgrund · catalogo discografico', signInShort:'Accedi', nudgeText:'Salvato solo su questo dispositivo. Crea un account per non perdere la tua collezione e ritrovarla su telefono e computer.', nudgeLater:'Più tardi', bannerText:'La tua collezione è salvata solo in questo browser. Accedi per non perderla e sincronizzarla su tutti i tuoi dispositivi.', introTitle:'Il disco', introMore:'Mostra tutto', introLess:'Mostra meno', introFrom:'Testo da {link}, licenza CC BY-SA 4.0.', sortBy:'Ordina per', share:'Condividi', linkCopied:'Link copiato', close:'Chiudi', loading:'Caricamento catalogo…', loadingN:'Caricamento… {n} album', loadError:'Errore caricamento: ',
+    titleTag:'Nordicgrund · catalogo discografico', catTitle:'Catalogo completo', newSub:'Le ultime uscite ECM', catN:'dischi', signInShort:'Accedi', nudgeText:'Salvato solo su questo dispositivo. Crea un account per non perdere la tua collezione e ritrovarla su telefono e computer.', nudgeLater:'Più tardi', bannerText:'La tua collezione è salvata solo in questo browser. Accedi per non perderla e sincronizzarla su tutti i tuoi dispositivi.', introTitle:'Il disco', introMore:'Mostra tutto', introLess:'Mostra meno', introFrom:'Testo da {link}, licenza CC BY-SA 4.0.', sortBy:'Ordina per', share:'Condividi', linkCopied:'Link copiato', close:'Chiudi', loading:'Caricamento catalogo…', loadingN:'Caricamento… {n} album', loadError:'Errore caricamento: ',
     personal:'Catalogo personale', secCatalog:'Catalogo', all:'Tutto', owned:'Miei dischi', wishlist:'Wishlist',
     secSeries:'Serie', secConcerts:'Concerti', artistsLive:'Artisti in concerto',
     search:'Cerca artista, titolo, catalogo…', decade:'Decade', sortCat:'Catalogo', sortYear:'Anno', sortArtist:'Artista', sortTitle:'Titolo', sortNext:'Prossimo concerto',
@@ -638,7 +715,7 @@ const I18N = {
     bioFrom:'Biografia da {link}, licenza CC BY-SA.', photoCredit:'Foto: {credit}, {license}, tramite {link}.', bioToggle:'Clic sul testo per espandere o ridurre'
   },
   fr: {
-    titleTag:'Nordicgrund · catalogue discographique', signInShort:'Connexion', nudgeText:'Enregistré uniquement sur cet appareil. Créez un compte pour ne pas perdre votre collection et la retrouver sur téléphone et ordinateur.', nudgeLater:'Plus tard', bannerText:'Votre collection n\'est enregistrée que dans ce navigateur. Connectez-vous pour la protéger et la synchroniser sur tous vos appareils.', introTitle:'L\'album', introMore:'Afficher tout', introLess:'Afficher moins', introFrom:'Texte issu de {link}, licence CC BY-SA 4.0.', sortBy:'Trier par', share:'Partager', linkCopied:'Lien copié', close:'Fermer', loading:'Chargement du catalogue…', loadingN:'Chargement… {n} albums', loadError:'Erreur de chargement : ',
+    titleTag:'Nordicgrund · catalogue discographique', catTitle:'Catalogue complet', newSub:'Les dernières parutions ECM', catN:'albums', signInShort:'Connexion', nudgeText:'Enregistré uniquement sur cet appareil. Créez un compte pour ne pas perdre votre collection et la retrouver sur téléphone et ordinateur.', nudgeLater:'Plus tard', bannerText:'Votre collection n\'est enregistrée que dans ce navigateur. Connectez-vous pour la protéger et la synchroniser sur tous vos appareils.', introTitle:'L\'album', introMore:'Afficher tout', introLess:'Afficher moins', introFrom:'Texte issu de {link}, licence CC BY-SA 4.0.', sortBy:'Trier par', share:'Partager', linkCopied:'Lien copié', close:'Fermer', loading:'Chargement du catalogue…', loadingN:'Chargement… {n} albums', loadError:'Erreur de chargement : ',
     personal:'Catalogue personnel', secCatalog:'Catalogue', all:'Tout', owned:'Mes disques', wishlist:'Liste de souhaits',
     secSeries:'Séries', secConcerts:'Concerts', artistsLive:'Artistes en concert',
     search:'Rechercher artiste, titre, catalogue…', decade:'Décennie', sortCat:'Catalogue', sortYear:'Année', sortArtist:'Artiste', sortTitle:'Titre', sortNext:'Prochain concert',
@@ -657,7 +734,7 @@ const I18N = {
     bioFrom:'Biographie issue de {link}, licence CC BY-SA.', photoCredit:'Photo : {credit}, {license}, via {link}.', bioToggle:'Cliquez sur le texte pour développer ou réduire'
   },
   de: {
-    titleTag:'Nordicgrund · Diskografie-Katalog', signInShort:'Anmelden', nudgeText:'Nur auf diesem Gerät gespeichert. Erstellen Sie ein Konto, damit Ihre Sammlung nicht verloren geht und auf Handy und Computer verfügbar ist.', nudgeLater:'Später', bannerText:'Ihre Sammlung ist nur in diesem Browser gespeichert. Melden Sie sich an, um sie zu sichern und auf allen Geräten zu synchronisieren.', introTitle:'Über das Album', introMore:'Alles anzeigen', introLess:'Weniger anzeigen', introFrom:'Text aus {link}, Lizenz CC BY-SA 4.0.', sortBy:'Sortieren nach', share:'Teilen', linkCopied:'Link kopiert', close:'Schließen', loading:'Katalog wird geladen…', loadingN:'Lädt… {n} Alben', loadError:'Ladefehler: ',
+    titleTag:'Nordicgrund · Diskografie-Katalog', catTitle:'Gesamtkatalog', newSub:'Die neuesten ECM-Veröffentlichungen', catN:'Alben', signInShort:'Anmelden', nudgeText:'Nur auf diesem Gerät gespeichert. Erstellen Sie ein Konto, damit Ihre Sammlung nicht verloren geht und auf Handy und Computer verfügbar ist.', nudgeLater:'Später', bannerText:'Ihre Sammlung ist nur in diesem Browser gespeichert. Melden Sie sich an, um sie zu sichern und auf allen Geräten zu synchronisieren.', introTitle:'Über das Album', introMore:'Alles anzeigen', introLess:'Weniger anzeigen', introFrom:'Text aus {link}, Lizenz CC BY-SA 4.0.', sortBy:'Sortieren nach', share:'Teilen', linkCopied:'Link kopiert', close:'Schließen', loading:'Katalog wird geladen…', loadingN:'Lädt… {n} Alben', loadError:'Ladefehler: ',
     personal:'Persönlicher Katalog', secCatalog:'Katalog', all:'Alle', owned:'Meine Platten', wishlist:'Wunschliste',
     secSeries:'Serien', secConcerts:'Konzerte', artistsLive:'Künstler live',
     search:'Künstler, Titel, Katalog suchen…', decade:'Jahrzehnt', sortCat:'Katalog', sortYear:'Jahr', sortArtist:'Künstler', sortTitle:'Titel', sortNext:'Nächstes Konzert',
@@ -676,7 +753,7 @@ const I18N = {
     bioFrom:'Biografie von {link}, Lizenz CC BY-SA.', photoCredit:'Foto: {credit}, {license}, über {link}.', bioToggle:'Text anklicken zum Ein- oder Ausklappen'
   },
   es: {
-    titleTag:'Nordicgrund · catálogo discográfico', signInShort:'Entrar', nudgeText:'Guardado solo en este dispositivo. Crea una cuenta para no perder tu colección y verla en el móvil y el ordenador.', nudgeLater:'Más tarde', bannerText:'Tu colección solo está guardada en este navegador. Inicia sesión para no perderla y sincronizarla en todos tus dispositivos.', introTitle:'Sobre el disco', introMore:'Mostrar todo', introLess:'Mostrar menos', introFrom:'Texto de {link}, licencia CC BY-SA 4.0.', sortBy:'Ordenar por', share:'Compartir', linkCopied:'Enlace copiado', close:'Cerrar', loading:'Cargando catálogo…', loadingN:'Cargando… {n} álbumes', loadError:'Error de carga: ',
+    titleTag:'Nordicgrund · catálogo discográfico', catTitle:'Catálogo completo', newSub:'Las últimas novedades de ECM', catN:'discos', signInShort:'Entrar', nudgeText:'Guardado solo en este dispositivo. Crea una cuenta para no perder tu colección y verla en el móvil y el ordenador.', nudgeLater:'Más tarde', bannerText:'Tu colección solo está guardada en este navegador. Inicia sesión para no perderla y sincronizarla en todos tus dispositivos.', introTitle:'Sobre el disco', introMore:'Mostrar todo', introLess:'Mostrar menos', introFrom:'Texto de {link}, licencia CC BY-SA 4.0.', sortBy:'Ordenar por', share:'Compartir', linkCopied:'Enlace copiado', close:'Cerrar', loading:'Cargando catálogo…', loadingN:'Cargando… {n} álbumes', loadError:'Error de carga: ',
     personal:'Catálogo personal', secCatalog:'Catálogo', all:'Todo', owned:'Mis discos', wishlist:'Lista de deseos',
     secSeries:'Series', secConcerts:'Conciertos', artistsLive:'Artistas en concierto',
     search:'Buscar artista, título, catálogo…', decade:'Década', sortCat:'Catálogo', sortYear:'Año', sortArtist:'Artista', sortTitle:'Título', sortNext:'Próximo concierto',
@@ -1730,6 +1807,8 @@ function gridMore() {
 }
 function renderGrid() {
   const grid = document.getElementById('album-grid');
+  const ch = document.getElementById('cat-n');
+  if (ch) ch.textContent = filtered.length + ' ' + t('catN');
   const empty = document.getElementById('empty');
   let sentinel = document.getElementById('grid-more');
   if (!sentinel) {
@@ -2088,7 +2167,7 @@ function renderNewStrip(show) {
   const [hero, ...rest] = list;
   if (!hero) { box.style.display = 'none'; return; }
   const open = a => `href="${albumPath(a)}" onclick="return cardOpen(event,'${esc(a.id)}')"`;
-  box.innerHTML = `<h2 class="section-title">${esc(t('newTitle'))}</h2><div class="nv">` +
+  box.innerHTML = `<h2 class="section-title">${esc(t('newTitle'))}<span class="nv-sub">${esc(t('newSub'))}</span></h2><div class="nv">` +
     `<div class="nv-hc${owned[hero.id] ? ' owned' : ''}"><div class="nv-cw">` +
       `<a class="nv-cover" ${open(hero)} tabindex="-1" aria-hidden="true">${hero.cover_url ? `<img src="${esc(coverSrc(hero.cover_url))}" alt="">` : ''}</a>` +
       buyBtn(hero) + `</div></div>` +
