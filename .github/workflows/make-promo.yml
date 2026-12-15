@@ -1,0 +1,30 @@
+name: Make Promo Video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  promo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Strumenti
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-liberation
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Registra e monta il video
+        run: python make_promo.py --url https://nordicgrund.com
+      - name: Pubblica in promo/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add promo
+          if git diff --cached --quiet; then echo "Nessuna modifica"; else git commit -m "Video promozionale" && git push; fi
