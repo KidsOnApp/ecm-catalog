@@ -131,55 +131,84 @@ async def main(url):
             await card(page, None, 1 - (i + 1) / 10)
             await snap(page)
 
-        # 1. vetrina nuove uscite
-        await cap_fade(page, 'New ECM releases, every week', 'Updated automatically from the ECM catalog')
-        await snap(page, 50)
-        await cap_fade(page, 'New ECM releases, every week', 'Updated automatically from the ECM catalog', 6, out=True)
+        async def search(text):
+            await page.evaluate("document.getElementById('content').scrollTop = 0")
+            for i in range(1, len(text) + 1):
+                await page.evaluate("v => { document.getElementById('search').value = v; }", text[:i])
+                await snap(page, 2)
+            await page.evaluate("onSearch(document.getElementById('search').value)")
+            await page.wait_for_timeout(400)
+            await settle(page, 1500)
 
-        # 2. il catalogo completo
-        await cap(page, '1,600+ albums', 'From ECM 1001 (1969) to today', 1)
-        await scroll_anim(page, '#content', 0, 2800, 90)
-        await snap(page, 18)
+        # 1. vetrina nuove uscite (breve)
+        await cap_fade(page, 'New ECM releases, every week', 'Updated automatically from the ECM catalog')
+        await snap(page, 34)
         await cap(page, '', '', 0)
 
-        # 3. ricerca per musicista
-        await page.evaluate("document.getElementById('content').scrollTop = 0")
-        await cap(page, 'Find any artist or sideman', 'Search 1,600 albums by name, title or catalog number', 1)
-        await snap(page, 8)
-        text = 'Jan Garbarek'
-        for i in range(1, len(text) + 1):
-            await page.evaluate("v => { const s = document.getElementById('search'); s.value = v; }", text[:i])
-            await snap(page, 3)
-        await page.evaluate("onSearch(document.getElementById('search').value)")
-        await page.wait_for_timeout(400)
-        await settle(page, 1500)
-        await snap(page, 44)
-        await scroll_anim(page, '#content', 0, 700, 40)
+        # 2. Pat Metheny
+        await cap(page, 'From Pat Metheny…', '1,600+ ECM albums, from 1969 to today', 1)
+        await search('Pat Metheny')
+        await snap(page, 30)
+        await scroll_anim(page, '#content', 0, 520, 36)
         await snap(page, 10)
 
-        # 4. scheda di un disco
-        await page.evaluate("document.getElementById('search').value=''; onSearch(''); currentSearch=''; applyFilters();")
-        await page.wait_for_timeout(300)
-        await page.evaluate("openDetail(ALBUMS.find(a => a.catalog === 'ECM 1064/65').id)")
-        await settle(page, 2500)
-        await cap(page, 'Every album, in depth', 'Notes, musicians, related records, where to buy', 1)
+        # 3. …a Keith Jarrett
+        await cap(page, '…to Keith Jarrett', 'Search any artist, sideman, title or catalog number', 1)
+        await search('Keith Jarrett')
+        await snap(page, 30)
+        await scroll_anim(page, '#content', 0, 520, 36)
+        await snap(page, 8)
+
+        # 4. la tua collezione: segna i dischi che possiedi
+        await page.evaluate("document.getElementById('content').scrollTop = 0")
+        await cap(page, 'Build your own collection', 'Tap ✓ on the records you own', 1)
+        await snap(page, 14)
+        ids = await page.evaluate("filtered.slice(0, 6).map(a => a.id)")
+        for i in [0, 3, 1, 4]:
+            if i < len(ids):
+                await page.evaluate("id => quickToggle({ stopPropagation() {} }, id, 'owned')", ids[i])
+                await page.wait_for_timeout(250)
+                await snap(page, 9)
+        await snap(page, 16)
+        await page.evaluate("document.getElementById('search').value=''; currentSearch=''; setView('owned');")
+        await settle(page, 1500)
+        await cap(page, 'Your records, on every device', 'Free account · your collection stays in sync', 1)
         await snap(page, 40)
-        await scroll_anim(page, '#detail-panel', 0, 900, 70)
-        await snap(page, 20)
+
+        # 5. wishlist
+        await page.evaluate("setView('all')")
+        await page.wait_for_timeout(300)
+        wid = await page.evaluate("(ALBUMS.find(a => /Bright Size Life/i.test(a.title)) || ALBUMS.find(a => /Metheny/.test(a.artist))).id")
+        await page.evaluate("id => openDetail(id)", wid)
+        await settle(page, 2200)
+        await cap(page, 'Keep a wishlist', "Mark the records you're still hunting for", 1)
+        await snap(page, 24)
+        await page.evaluate("toggleWish()")
+        await page.wait_for_timeout(300)
+        await snap(page, 30)
+
+        # 6. affinita': dischi vicini ai tuoi gusti
+        await cap(page, 'Discover music close to your taste', 'Related albums through the musicians you love', 1)
+        top = await page.evaluate("(() => { const s = document.getElementById('related-section'); const p = document.getElementById('detail-panel');"
+                                  " return s ? Math.max(0, s.offsetTop - 40) : 600; })()")
+        await scroll_anim(page, '#detail-panel', 0, top, 48)
+        await snap(page, 40)
         await page.evaluate("closeDetailDirect()")
+        await page.evaluate("setView('wishlist')")
+        await settle(page, 1200)
+        await cap(page, 'Your wishlist, always with you', 'Perfect for record-store hunting', 1)
+        await snap(page, 30)
         await cap(page, '', '', 0)
 
-        # 5. artisti in tour
+        # 7. concerti (breve)
         await page.evaluate("setView('live')")
-        await settle(page, 2500)
+        await settle(page, 2000)
         await cap(page, 'ECM artists on tour', 'Upcoming concerts, filtered by country', 1)
         await snap(page, 40)
-        await scroll_anim(page, '#content', 0, 500, 40)
-        await snap(page, 16)
 
         # 6. chiusura
         outro = (logo + '<div class="t">NORDICGRUND</div>'
-                 '<div class="s">Search, collect and discover<br>the music of ECM.</div>'
+                 '<div class="s">Your ECM collection, wishlist<br>and discoveries, in one place.</div>'
                  '<div class="u">nordicgrund.com</div><div class="f">Free · independent · made by an ECM fan</div>')
         await card(page, outro, 0)
         for i in range(12):
@@ -193,7 +222,7 @@ async def main(url):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(FR, '%05d.jpg'),
                     '-vf', 'scale=1080:1350:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow',
                     '-crf', '20', '-movflags', '+faststart', mp4], check=True)
-    for i, f in enumerate([20, 100, 200, 330, 470, 560, 650, N - 30]):
+    for i, f in enumerate([int(N * x) for x in (0.03, 0.14, 0.26, 0.38, 0.5, 0.6, 0.7, 0.8, 0.9)] + [N - 30]):
         if 0 <= f < N:
             shutil.copyfile(os.path.join(FR, f'{f:05d}.jpg'), os.path.join(OUT, f'preview-{i}.jpg'))
     print('Video:', mp4, os.path.getsize(mp4) // 1024, 'KB', flush=True)
