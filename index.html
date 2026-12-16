@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16d -->
+<!-- build 2026-12-17 -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -1119,7 +1119,7 @@ async function loadAlbums() {
   while (true) {
     msg.textContent = t('loadingN', { n: all.length });
     const batch = await sbGet(
-      `/rest/v1/albums?select=id,catalog,year,artist,artist_list,title,notes,series,musicians,musician_list,cover_url,cover_ok,mbid,rg_mbid,ean,dist_catno`
+      `/rest/v1/albums?select=id,catalog,year,artist,artist_list,title,notes,series,musicians,musician_list,cover_url,cover_ok,mbid,rg_mbid,ean,dist_catno,released`
       + `&order=catalog&limit=${PAGE}&offset=${offset}`
     );
     if (!Array.isArray(batch) || batch.length === 0) break;
@@ -1145,6 +1145,7 @@ async function loadAlbums() {
     rg_mbid:      r.rg_mbid || null,
     ean:          r.ean || [],
     distCatno:    r.dist_catno || [],
+    released:     r.released || '',
   }));
 }
 
@@ -2172,8 +2173,10 @@ function renderNewStrip(show) {
   if (!show) { box.style.display = 'none'; return; }
   const owned = getOwned();
   const yr = a => parseInt(a.year, 10) || 0;
+  // per data di uscita vera (giorno/mese) quando c'e', altrimenti per anno e numero di catalogo
+  const rd = a => a.released || (a.year ? a.year + '-00-00' : '');
   const list = ALBUMS.filter(a => catNum(a) && !compKind(a))
-    .sort((x, y) => (yr(y) - yr(x)) || (catNum(y) - catNum(x))).slice(0, 7);
+    .sort((x, y) => rd(y).localeCompare(rd(x)) || (yr(y) - yr(x)) || (catNum(y) - catNum(x))).slice(0, 7);
   const key = LANG + '|' + list.map(a => a.id + (owned[a.id] ? '*' : '')).join(',');
   box.style.display = '';
   if (key === NEW_KEY) return;            // niente da cambiare: evita di ridisegnare (e far lampeggiare) le copertine
