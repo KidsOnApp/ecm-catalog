@@ -47,4 +47,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add covers
-          if git diff --cached --quiet; then echo "Nessuna copertina nuova"; else git commit -m "Copertine copiate nel sito" && git push; fi
+          if git diff --cached --quiet; then echo "Nessuna copertina nuova"; else git commit -m "Copertine copiate nel sito" && git pull --rebase && git push; fi
