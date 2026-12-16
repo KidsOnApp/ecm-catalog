@@ -2174,7 +2174,7 @@ function renderNewStrip(show) {
   const owned = getOwned();
   const yr = a => parseInt(a.year, 10) || 0;
   // per data di uscita vera (giorno/mese) quando c'e', altrimenti per anno e numero di catalogo
-  const rd = a => a.released || (a.year ? a.year + '-00-00' : '');
+  const rd = a => (a.released && a.released.slice(0, 4) === String(a.year)) ? a.released : (a.year ? a.year + '-00-00' : '');
   const list = ALBUMS.filter(a => catNum(a) && !compKind(a))
     .sort((x, y) => rd(y).localeCompare(rd(x)) || (yr(y) - yr(x)) || (catNum(y) - catNum(x))).slice(0, 7);
   const key = LANG + '|' + list.map(a => a.id + (owned[a.id] ? '*' : '')).join(',');

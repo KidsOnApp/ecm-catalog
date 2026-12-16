@@ -259,7 +259,8 @@ def main():
         upd = 0
         for cat, d in dates.items():
             r = by_cat.get(cat)
-            if r and not r.get('released'):
+            # solo se la data e' dell'anno originale (non quella di una ristampa)
+            if r and not r.get('released') and d[:4] == str(r.get('year') or ''):
                 if sb('PATCH', f"/rest/v1/albums?id=eq.{urllib.parse.quote(r['id'])}", {'released': d}, {'Prefer': 'return=minimal'}) is not None:
                     upd += 1
         print(f'  date di uscita aggiornate: {upd}', flush=True)
