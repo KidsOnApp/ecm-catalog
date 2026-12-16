@@ -7,8 +7,12 @@ di Supabase. Gli album già presenti non vengono toccati.
 Copertine e musicisti vengono poi completati da download_covers.py e
 enrich_musicians.py (eseguiti dallo stesso workflow).
 
+Le uscite recenti arrivano su MusicBrainz in ritardo e spesso senza numero di catalogo:
+per l'anno in corso e il precedente si interroga anche Discogs (serve DISCOGS_TOKEN),
+che fornisce numero di catalogo e data di uscita completa (colonna `released`).
+
 Uso:  python update_catalog.py [--dry-run] [--from-year AAAA]
-Env:  SUPABASE_URL, SUPABASE_SERVICE_KEY, MB_CONTACT (opzionale: contatto per MusicBrainz)
+Env:  SUPABASE_URL, SUPABASE_SERVICE_KEY, DISCOGS_TOKEN (opzionale), MB_CONTACT (opzionale)
 """
 import json, os, re, sys, time
 import urllib.error, urllib.parse, urllib.request
@@ -22,6 +26,8 @@ RATE = 1.1
 WAITS = [5, 15, 30, 60]
 # "ECM Records" (Edition of Contemporary Music) su MusicBrainz
 ECM_LABEL_MBID = '1edf842b-d727-4d27-8db6-f31882443f89'
+DISCOGS_TOKEN = (os.environ.get('DISCOGS_TOKEN') or '').strip()
+HAS_RELEASED = True   # diventa False se la colonna `released` non esiste ancora
 
 
 def arg_value(name):
@@ -65,9 +71,15 @@ def sb(method, path, body=None, extra=None):
 
 
 def load_existing():
+    global HAS_RELEASED
     rows, off = [], 0
+    cols = 'id,catalog,year,released'
+    if sb('GET', '/rest/v1/albums?select=released&limit=1') is None:
+        HAS_RELEASED = False
+        cols = 'id,catalog,year'
+        print('  [nota] colonna released assente: date complete non salvate', flush=True)
     while True:
-        b = sb('GET', f'/rest/v1/albums?select=catalog,year&order=catalog&limit=1000&offset={off}')
+        b = sb('GET', f'/rest/v1/albums?select={cols}&order=catalog&limit=1000&offset={off}')
         if not isinstance(b, list) or not b:
             break
         rows += b
@@ -135,7 +147,59 @@ def build_row(rel, catalog):
         'musicians': '', 'musician_list': [],
         'cover_url': None, 'cover_ok': False,
         'mbid': rel.get('id'), 'rg_mbid': (rel.get('release-group') or {}).get('id'),
+        'released': (rel.get('date') or '')[:10] if len(rel.get('date') or '') >= 10 else None,
     }
+
+
+def discogs_get(path, params):
+    if not DISCOGS_TOKEN:
+        return None
+    time.sleep(1.1)
+    q = urllib.parse.urlencode(dict(params, token=DISCOGS_TOKEN))
+    return http_json(f'https://api.discogs.com{path}?{q}', {'User-Agent': UA})
+
+
+def clean_artist(a):
+    return re.sub(r'\s*\(\d+\)|\*', '', a or '').strip()
+
+
+def discogs_recent(years, existing, new):
+    """uscite ECM recenti da Discogs: aggiunge quelle mancanti, restituisce {catalogo: data}"""
+    dates, found = {}, {}
+    for y in years:
+        for page in range(1, 6):
+            d = discogs_get('/database/search', {'label': 'ECM Records', 'year': y, 'type': 'release', 'per_page': 100, 'page': page})
+            res = (d or {}).get('results') or []
+            for r in res:
+                cat = norm_cat(r.get('catno') or '')
+                if not cat or cat.upper().startswith('JAPO') or cat in found:
+                    continue
+                if not any('ECM' in (l or '').upper() for l in (r.get('label') or [])):
+                    continue
+                found[cat] = r
+            if len(res) < 100:
+                break
+    print(f'  Discogs: {len(found)} uscite ECM negli anni {years}', flush=True)
+    for cat, r in sorted(found.items()):
+        det = discogs_get(f"/releases/{r['id']}", {}) or {}
+        rel = (det.get('released') or '')[:10]
+        if len(rel) == 10 and not rel.endswith('-00'):
+            dates[cat] = rel
+        if cat.upper() in existing or cat in new:
+            continue
+        artists = [clean_artist(a.get('name')) for a in (det.get('artists') or []) if a.get('name')]
+        title = (det.get('title') or r.get('title', '').split(' - ', 1)[-1]).strip()
+        if not title:
+            continue
+        new[cat] = {
+            'id': cat, 'catalog': cat, 'year': str(det.get('year') or r.get('year') or '')[:4] or None,
+            'artist': ' / '.join(artists) or clean_artist(r.get('title', '').split(' - ', 1)[0]),
+            'artist_list': artists, 'title': title, 'notes': '', 'series': guess_series(cat),
+            'musicians': '', 'musician_list': [], 'cover_url': None, 'cover_ok': False,
+            'mbid': None, 'rg_mbid': None, 'released': dates.get(cat),
+        }
+        print(f'  + {cat} — {new[cat]["artist"]} — {title} ({dates.get(cat) or new[cat]["year"]}) [Discogs]', flush=True)
+    return dates
 
 
 def main():
@@ -181,6 +245,27 @@ def main():
         print(f'  letti {min(offset, total)}/{total}', flush=True)
         if offset >= total or not d['releases']:
             break
+
+    # seconda fonte per le uscite recenti
+    this_year = time.gmtime().tm_year
+    dates = discogs_recent(list(range(max(from_year, this_year - 1), this_year + 1)), existing, new) if DISCOGS_TOKEN else {}
+    # data completa anche per i dischi gia' in catalogo
+    if HAS_RELEASED and dates and not DRY_RUN:
+        by_cat = {}
+        for r in existing_rows:
+            n = norm_cat(r.get('catalog') or '')
+            if n:
+                by_cat[n] = r
+        upd = 0
+        for cat, d in dates.items():
+            r = by_cat.get(cat)
+            if r and not r.get('released'):
+                if sb('PATCH', f"/rest/v1/albums?id=eq.{urllib.parse.quote(r['id'])}", {'released': d}, {'Prefer': 'return=minimal'}) is not None:
+                    upd += 1
+        print(f'  date di uscita aggiornate: {upd}', flush=True)
+    if not HAS_RELEASED:
+        for v in new.values():
+            v.pop('released', None)
 
     if not new:
         print('Nessun nuovo album. Catalogo aggiornato.')
