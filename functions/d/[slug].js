@@ -32,10 +32,10 @@ function pickLang(req) {
 const CSS = `
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#0a0a0a;color:#e8e8e8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;line-height:1.5}
+body{margin:0;background:#1b1c1f;color:#e8e8e8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;line-height:1.5}
 a{color:#6fb1ff}
 a:focus-visible,button:focus-visible{outline:2px solid #6fb1ff;outline-offset:2px}
-header{padding:14px 20px;border-bottom:1px solid #2a2a2a}
+header{padding:14px 20px;border-bottom:1px solid #3a3e45}
 header a{color:#e8e8e8;text-decoration:none;letter-spacing:.14em;text-transform:uppercase;font-size:14px}
 main{max-width:960px;margin:0 auto;padding:24px 20px 40px}
 .top{display:flex;gap:28px;flex-wrap:wrap}
@@ -49,7 +49,7 @@ h1{font-size:28px;font-weight:400;margin:4px 0 6px}
 .btn{display:inline-block;margin-top:16px;padding:10px 16px;border-radius:6px;background:#1f66c4;color:#fff;text-decoration:none;font-weight:600}
 h2{font-size:12px;color:#a8a8a8;letter-spacing:.1em;text-transform:uppercase;margin:28px 0 10px;font-weight:400}
 .buy{display:flex;flex-wrap:wrap;gap:8px}
-.buy a{padding:8px 13px;border:1px solid #444;border-radius:18px;color:#e8e8e8;text-decoration:none;font-size:14px;background:#181818}
+.buy a{padding:8px 13px;border:1px solid #4a4f57;border-radius:18px;color:#e8e8e8;text-decoration:none;font-size:14px;background:#25272b}
 .buy a small{color:#a8a8a8;margin-left:5px}
 .note{font-size:12px;color:#a8a8a8;margin-top:8px}
 .intro p{margin:0 0 10px;color:#d0d0d0;max-width:70ch}
@@ -87,7 +87,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">\n<meta name="twitt
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#1b1c1f">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
